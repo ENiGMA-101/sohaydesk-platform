@@ -12,7 +12,6 @@ interface AuthContextType {
   toggleLanguage: () => void;
   toggleDarkMode: () => void;
   refreshUser: () => Promise<void>;
-  switchDemoRole: (roleKey: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -30,6 +29,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch("/api/auth/me");
       const data = await res.json();
       setUser(data.user || null);
+      if (!data.user) setUnreadCount(0);
 
       // Fetch unread notifications count if user logged in
       if (data.user) {
@@ -47,26 +47,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     refreshUser();
   }, []);
-
-  const switchDemoRole = async (roleKey: string) => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/auth/demo-switch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roleKey }),
-      });
-      const data = await res.json();
-      if (data.user) {
-        setUser(data.user);
-        window.location.reload();
-      }
-    } catch (err) {
-      console.error("Failed to switch demo role:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const logout = async () => {
     try {
@@ -105,7 +85,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         toggleLanguage,
         toggleDarkMode,
         refreshUser,
-        switchDemoRole,
         logout,
       }}
     >

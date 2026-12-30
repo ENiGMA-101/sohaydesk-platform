@@ -38,7 +38,6 @@ export async function GET() {
 
     const analytics = {
       totalUsers: allUsers.length,
-      activeUsers: allUsers.length,
       totalTeams: allTeams.length,
       pendingPostsCount: pendingPosts.length,
       openHelpRequestsCount: openHelpRequests.length,
@@ -53,7 +52,7 @@ export async function GET() {
       analytics,
       pendingPosts,
       disputedTasks,
-      recentUsers: allUsers.slice(0, 15),
+      recentUsers: allUsers.slice(0, 15).map(({passwordHash, ...user})=>user),
       reports: allReports,
       auditLogs: allLogs,
     });
@@ -74,8 +73,9 @@ export async function POST(req: Request) {
 
     // 1. Manual Admin Award of Merit Coins or XP
     if (action === "award_points") {
-      if (!userId || (!amountCoins && !amountXp)) {
-        return NextResponse.json({ error: "User ID and point amount required" }, { status: 400 });
+      const coins = Number(amountCoins || 0), xp = Number(amountXp || 0);
+      if (!userId || !Number.isSafeInteger(coins) || !Number.isSafeInteger(xp) || coins < 0 || xp < 0 || coins + xp <= 0 || typeof reason !== "string" || !reason.trim()) {
+        return NextResponse.json({error:"Select a contributor, enter positive whole-number rewards and a documented reason."},{status:400});
       }
 
       const foundUser = await db.select().from(users).where(eq(users.id, userId)).limit(1);
@@ -84,8 +84,6 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "User not found" }, { status: 404 });
       }
 
-      const coins = parseInt(amountCoins) || 0;
-      const xp = parseInt(amountXp) || 0;
       const newXp = user.xp + xp;
       const newCoins = user.meritCoins + coins;
       const newRank = calculateRank(newXp);
@@ -103,7 +101,7 @@ export async function POST(req: Request) {
         userId,
         amountCoins: coins,
         amountXp: xp,
-        reason: reason || "Administrative Recognition Award",
+        reason: reason.trim(),
         transactionType: "admin_award",
       });
 
@@ -111,7 +109,7 @@ export async function POST(req: Request) {
         userId,
         type: "merit_reward",
         title: `🏆 Administrator Merit Award (+${coins} Coins, +${xp} XP)`,
-        message: `An administrator awarded you ${coins} Merit Coins and ${xp} XP for: "${reason || "Community Excellence"}".`,
+        message: `An administrator awarded you ${coins} Merit Coins and ${xp} XP for: "${reason.trim()}".`,
         link: `/profile`,
       });
 

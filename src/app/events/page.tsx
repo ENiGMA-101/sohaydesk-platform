@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { PublicEventCards } from "@/components/BangladeshDirectory";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { Calendar, MapPin, Users, ExternalLink, CheckCircle2, Clock } from "lucide-react";
@@ -8,18 +9,21 @@ import { Calendar, MapPin, Users, ExternalLink, CheckCircle2, Clock } from "luci
 export default function EventsPage() {
   const [events, setEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [dataError,setDataError] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [enrollMsg, setEnrollMsg] = useState("");
 
   const fetchEvents = async () => {
     try {
-      setLoading(true);
+      setLoading(true);setDataError(false);
       let url = `/api/events`;
       if (categoryFilter !== "all") url += `?category=${categoryFilter}`;
       const res = await fetch(url);
       const data = await res.json();
+      if (!res.ok) throw new Error("Could not load platform records");
       setEvents(data.events || []);
     } catch (err) {
+      setDataError(true);
       console.error(err);
     } finally {
       setLoading(false);
@@ -61,7 +65,7 @@ export default function EventsPage() {
               Bangladesh University Events Hub
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Centralized calendar for Hackathons, Career Fairs, and Academic Competitions across BUET, DU, NSU, BRAC, SUST, and IUT.
+              University announcements and platform-hosted events for Bangladesh.
             </p>
           </div>
 
@@ -101,6 +105,9 @@ export default function EventsPage() {
           </div>
         </div>
 
+        <PublicEventCards />
+        {dataError && <p role="status" className="p-3 rounded-lg border border-amber-200 text-amber-800 dark:text-amber-300 text-sm">Platform records could not be loaded. Please retry later.</p>}
+        <h2 className="text-lg font-medium">Platform-hosted events</h2>
         {enrollMsg && (
           <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -112,7 +119,7 @@ export default function EventsPage() {
           <div className="py-20 text-center text-xs text-slate-400">Loading university events...</div>
         ) : events.length === 0 ? (
           <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
-            No events found in this category.
+            No platform-hosted events in this category yet.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -122,7 +129,7 @@ export default function EventsPage() {
                 className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between hover:border-slate-300 transition text-xs"
               >
                 <div>
-                  <img src={ev.coverImage} alt={ev.title} className="w-full h-40 object-cover" />
+                  {ev.coverImage && !ev.coverImage.includes("images.unsplash.com") && <img src={ev.coverImage} alt={ev.title} className="w-full h-40 object-cover" />}
                   <div className="p-5 space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-semibold text-xs">
@@ -161,7 +168,7 @@ export default function EventsPage() {
 
                 <div className="p-5 pt-0 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 mt-2">
                   <span className="text-xs text-slate-500">
-                    Seats: <strong>{ev.enrolledSeats}/{ev.availableSeats}</strong> filled
+                    {ev.availableSeats>0 ? <span>Platform registrations: <strong>{ev.enrolledSeats}/{ev.availableSeats}</strong></span> : "Capacity not provided"}
                   </span>
 
                   <div className="flex items-center gap-2">
@@ -183,6 +190,7 @@ export default function EventsPage() {
                     ) : (
                       <button
                         onClick={() => handleEnroll(ev.id)}
+                        disabled={!ev.availableSeats || ev.enrolledSeats >= ev.availableSeats}
                         className="px-4 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition"
                       >
                         Enroll Now

@@ -1,5 +1,8 @@
 "use client";
 
+import { DistrictSelect } from "@/components/BangladeshDirectory";
+import { Avatar } from "@/components/Avatar";
+
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { DashboardLayout } from "@/components/DashboardLayout";
@@ -173,11 +176,7 @@ export default function UserProfilePage() {
           <div className="p-6 relative pt-0">
             <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 -mt-14 sm:-mt-16 mb-4">
               <div className="flex items-end gap-4">
-                <img
-                  src={p.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200"}
-                  alt={p.fullName}
-                  className="w-24 sm:w-28 h-24 sm:h-28 rounded-xl object-cover border-4 border-white dark:border-slate-900 bg-white"
-                />
+                <Avatar src={p.avatarUrl} name={p.fullName} className="w-24 sm:w-28 h-24 sm:h-28 rounded-xl object-cover border-4 border-white dark:border-slate-900 bg-white" />
                 <div className="pb-1">
                   <div className="flex items-center gap-2">
                     <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white">
@@ -271,7 +270,7 @@ export default function UserProfilePage() {
                     rel="noreferrer"
                     className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-2 transition"
                   >
-                    <Download className="w-3.5 h-3.5" /> Download Verified CV
+                    <Download className="w-3.5 h-3.5" /> Download CV (user-provided)
                   </a>
                 ) : (
                   <span className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center gap-1">
@@ -318,6 +317,7 @@ export default function UserProfilePage() {
                 />
               </div>
 
+              <div><label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Bangladesh district</label><DistrictSelect value={location} onChange={setLocation} /></div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Availability</label>
@@ -524,7 +524,7 @@ export default function UserProfilePage() {
               </div>
             </div>
 
-            {/* Verified Certificates */}
+            {/* Credentials (provider verification may be pending) */}
             <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
               <h3 className="font-semibold text-sm text-slate-900 dark:text-white flex items-center gap-2">
                 <Trophy className="w-4 h-4 text-amber-500" />
@@ -539,7 +539,7 @@ export default function UserProfilePage() {
                       className="p-3 rounded-lg border border-amber-100 dark:border-amber-950/50 bg-amber-50/40 dark:bg-amber-950/20 text-xs"
                     >
                       <strong className="block text-slate-900 dark:text-white">{cert.title}</strong>
-                      <span className="text-amber-700 dark:text-amber-400 text-xs block">{cert.provider}</span>
+                      <span className="text-amber-700 dark:text-amber-400 text-xs block">{cert.provider} · {cert.isVerified ? "Marked verified" : "Unverified"}</span>
                       <div className="mt-1.5 flex items-center justify-between text-xs text-slate-400 font-mono">
                         <span>Code: {cert.certificateCode}</span>
                         <span>{cert.issueDate}</span>
@@ -548,7 +548,7 @@ export default function UserProfilePage() {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400 py-3">No certificates claimed yet.</p>
+                <p className="text-xs text-slate-400 py-3">No certificates recorded yet.</p>
               )}
             </div>
           </div>

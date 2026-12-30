@@ -103,9 +103,9 @@ export async function POST(req: Request) {
         specialization,
         requiredSkills: Array.isArray(requiredSkills) ? requiredSkills : [],
         maxMembers: maxMembers ? parseInt(maxMembers) : 6,
-        logoUrl: logoUrl || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=150&auto=format&fit=crop&q=80",
+        logoUrl: logoUrl || null,
         availabilityStatus: "open",
-        reputationScore: 100,
+        reputationScore: 0,
       })
       .returning();
 

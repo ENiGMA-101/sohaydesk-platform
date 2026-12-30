@@ -1,5 +1,7 @@
 "use client";
 
+import { Avatar } from "@/components/Avatar";
+
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -127,11 +129,7 @@ export default function TeamDetailPage() {
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <img
-                src={team.logoUrl || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=150"}
-                alt={team.name}
-                className="w-16 h-16 rounded-xl object-cover border border-slate-200"
-              />
+              <Avatar src={team.logoUrl} name={team.name} className="w-16 h-16 rounded-xl object-cover border border-slate-200" />
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{team.name}</h1>
@@ -202,11 +200,7 @@ export default function TeamDetailPage() {
               >
                 <div className="flex items-center gap-3">
                   <Link href={`/profile/${m.userId}`}>
-                    <img
-                      src={m.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"}
-                      alt={m.fullName}
-                      className="w-10 h-10 rounded-full object-cover"
-                    />
+                    <Avatar src={m.avatarUrl} name={m.fullName} className="w-10 h-10 rounded-full object-cover" />
                   </Link>
                   <div>
                     <Link

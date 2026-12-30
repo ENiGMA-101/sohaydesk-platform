@@ -1,5 +1,7 @@
 "use client";
 
+import { Avatar } from "@/components/Avatar";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
@@ -133,11 +135,7 @@ export function PostCard({ post, onPostUpdated }: PostCardProps) {
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link href={`/profile/${post.authorId}`}>
-            <img
-              src={post.authorAvatar || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"}
-              alt={post.authorName || "User"}
-              className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700 hover:ring-2 hover:ring-indigo-500 transition"
-            />
+            <Avatar src={post.authorAvatar} name={post.authorName || "User"} className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700 hover:ring-2 hover:ring-indigo-500 transition" />
           </Link>
           <div>
             <div className="flex items-center gap-2 flex-wrap">

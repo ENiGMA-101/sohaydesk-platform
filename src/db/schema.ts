@@ -7,18 +7,18 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   fullName: text("full_name").notNull(),
   role: text("role").notNull().default("general_user"), // 'general_user' | 'university_student' | 'professional' | 'admin'
-  isEmailVerified: boolean("is_email_verified").default(true).notNull(),
+  isEmailVerified: boolean("is_email_verified").default(false).notNull(),
   avatarUrl: text("avatar_url"),
   coverUrl: text("cover_url"),
   headline: text("headline"),
   bio: text("bio"),
-  location: text("location").default("Dhaka, Bangladesh"),
+  location: text("location"),
   university: text("university"), // e.g. "Bangladesh University of Engineering and Technology (BUET)"
   department: text("department"), // e.g. "Computer Science & Engineering"
   batch: text("batch"), // e.g. "2021" or "Batch 21"
   studentId: text("student_id"),
   isStudentVerified: boolean("is_student_verified").default(false),
-  availability: text("availability").default("available_for_work").notNull(), // 'available_for_work' | 'available_for_volunteering' | 'available_for_team' | 'busy' | 'unavailable'
+  availability: text("availability").default("unavailable").notNull(), // 'available_for_work' | 'available_for_volunteering' | 'available_for_team' | 'busy' | 'unavailable'
   cvUrl: text("cv_url"),
   cvVisibility: text("cv_visibility").default("application_only").notNull(), // 'private' | 'application_only' | 'public'
   githubUrl: text("github_url"),
@@ -44,7 +44,7 @@ export const userSkills = pgTable("user_skills", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   skillName: text("skill_name").notNull(),
-  proficiencyLevel: text("proficiency_level").default("intermediate").notNull(), // 'beginner' | 'intermediate' | 'expert'
+  proficiencyLevel: text("proficiency_level").default("self_reported").notNull(), // self-reported unless independently assessed
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
@@ -53,7 +53,7 @@ export const posts = pgTable("posts", {
   id: uuid("id").defaultRandom().primaryKey(),
   authorId: uuid("author_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   category: text("category").notNull(), // 'help' | 'forum' | 'achievement'
-  status: text("status").default("approved").notNull(), // 'draft' | 'pending' | 'approved' | 'changes_requested' | 'rejected' | 'archived'
+  status: text("status").default("pending").notNull(), // 'draft' | 'pending' | 'approved' | 'changes_requested' | 'rejected' | 'archived'
   title: text("title").notNull(),
   description: text("description").notNull(),
   location: text("location").default("Bangladesh"),
@@ -106,7 +106,7 @@ export const teams = pgTable("teams", {
   requiredSkills: jsonb("required_skills").$type<string[]>().default([]),
   maxMembers: integer("max_members").default(6).notNull(),
   availabilityStatus: text("availability_status").default("open").notNull(), // 'open' | 'busy' | 'closed'
-  reputationScore: integer("reputation_score").default(100).notNull(),
+  reputationScore: integer("reputation_score").default(0).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
@@ -142,7 +142,7 @@ export const applications = pgTable("applications", {
   proposal: text("proposal").notNull(),
   estimatedDuration: text("estimated_duration").notNull(), // e.g. "5 days"
   proposedPrice: text("proposed_price"), // e.g. "BDT 6,000" or "Volunteer"
-  cvAuthorized: boolean("cv_authorized").default(true).notNull(),
+  cvAuthorized: boolean("cv_authorized").default(false).notNull(),
   status: text("status").default("pending").notNull(), // 'pending' | 'accepted' | 'rejected'
   participantsSnapshot: jsonb("participants_snapshot").$type<any[]>().default([]),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -209,11 +209,11 @@ export const events = pgTable("events", {
   location: text("location").notNull(),
   eventDate: text("event_date").notNull(),
   registrationDeadline: text("registration_deadline").notNull(),
-  availableSeats: integer("available_seats").default(100).notNull(),
+  availableSeats: integer("available_seats").default(0).notNull(),
   enrolledSeats: integer("enrolled_seats").default(0).notNull(),
-  eligibility: text("eligibility").default("All university students in Bangladesh"),
-  registrationFee: text("registration_fee").default("Free"),
-  isFree: boolean("is_free").default(true).notNull(),
+  eligibility: text("eligibility"),
+  registrationFee: text("registration_fee"),
+  isFree: boolean("is_free").default(false).notNull(),
   officialLink: text("official_link"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
@@ -235,9 +235,9 @@ export const skillPrograms = pgTable("skill_programs", {
   category: text("category").notNull(), // 'Programming' | 'Artificial Intelligence' | 'Data Science' | 'Digital Marketing' | 'Graphic Design' | 'Business Management' | 'Research' | 'Communication'
   description: text("description").notNull(),
   duration: text("duration").notNull(), // e.g. "6 Weeks"
-  fee: text("fee").default("Free / Merit Based"),
+  fee: text("fee"),
   certificateDetails: text("certificate_details").notNull(),
-  isVerified: boolean("is_verified").default(true).notNull(),
+  isVerified: boolean("is_verified").default(false).notNull(),
   enrollmentLink: text("enrollment_link"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
@@ -251,7 +251,7 @@ export const certificates = pgTable("certificates", {
   title: text("title").notNull(),
   provider: text("provider").notNull(),
   issueDate: text("issue_date").notNull(),
-  isVerified: boolean("is_verified").default(true).notNull(),
+  isVerified: boolean("is_verified").default(false).notNull(),
   certificateUrl: text("certificate_url"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });

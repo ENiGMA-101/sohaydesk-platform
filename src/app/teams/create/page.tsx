@@ -9,9 +9,9 @@ import { UserPlus, SearchCheck, ArrowRight } from "lucide-react";
 export default function CreateTeamPage() {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [specialization, setSpecialization] = useState("Fullstack Web & AI Product Development");
+  const [specialization, setSpecialization] = useState("");
   const [description, setDescription] = useState("");
-  const [skillsInput, setSkillsInput] = useState("Next.js, PostgreSQL, Figma, Business Strategy");
+  const [skillsInput, setSkillsInput] = useState("");
   const [maxMembers, setMaxMembers] = useState(6);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -79,7 +79,7 @@ export default function CreateTeamPage() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Team Nexus, Dhaka CyberCrafters"
+                placeholder="Enter your team name"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
               />
             </div>

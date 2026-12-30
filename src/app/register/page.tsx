@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SohayLogo } from "@/components/SohayLogo";
+import { campuses } from "@/data/bangladesh";
+import { DistrictSelect } from "@/components/BangladeshDirectory";
 import { useAuth } from "@/context/AuthContext";
 import { GraduationCap, Briefcase, User, ArrowRight, Lock, Mail, MapPin } from "lucide-react";
 
@@ -15,10 +17,10 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [university, setUniversity] = useState("Bangladesh University of Engineering and Technology (BUET)");
-  const [department, setDepartment] = useState("Computer Science & Engineering");
-  const [batch, setBatch] = useState("Batch 22");
-  const [location, setLocation] = useState("Dhaka, Bangladesh");
+  const [university, setUniversity] = useState("");
+  const [department, setDepartment] = useState("");
+  const [batch, setBatch] = useState("");
+  const [location, setLocation] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -134,7 +136,7 @@ export default function RegisterPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Tanvir Hasan"
+                placeholder="Your full name"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
               />
             </div>
@@ -160,10 +162,11 @@ export default function RegisterPage() {
                 </label>
                 <input
                   type="password"
+                  minLength={8}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
+                  placeholder="At least 8 characters"
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                 />
               </div>
@@ -176,26 +179,9 @@ export default function RegisterPage() {
                   <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     University
                   </label>
-                  <select
-                    value={university}
-                    onChange={(e) => setUniversity(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
-                  >
-                    <option value="Bangladesh University of Engineering and Technology (BUET)">
-                      BUET (Bangladesh University of Engineering and Technology)
-                    </option>
-                    <option value="University of Dhaka">University of Dhaka (DU)</option>
-                    <option value="North South University">North South University (NSU)</option>
-                    <option value="BRAC University">BRAC University</option>
-                    <option value="Shahjalal University of Science and Technology (SUST)">
-                      SUST (Shahjalal University of Science and Technology)
-                    </option>
-                    <option value="Islamic University of Technology (IUT)">IUT (Islamic University of Technology)</option>
-                    <option value="Jahangirnagar University">Jahangirnagar University (JU)</option>
-                    <option value="Chittagong University of Engineering & Technology (CUET)">CUET</option>
-                    <option value="Rajshahi University of Engineering & Technology (RUET)">RUET</option>
-                    <option value="Other University in Bangladesh">Other University</option>
-                  </select>
+                  <input required list="bangladesh-universities" value={university} onChange={e=>setUniversity(e.target.value)} placeholder="Select or enter your Bangladesh institution" className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"/>
+                  <datalist id="bangladesh-universities">{campuses.map(c=><option key={c.name} value={c.name}>{c.shortName}</option>)}</datalist>
+                  <p className="text-xs text-slate-500 mt-1">University affiliation is self-reported until independently verified.</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -232,13 +218,7 @@ export default function RegisterPage() {
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Current Location
               </label>
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Dhanmondi, Dhaka"
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
-              />
+              <DistrictSelect value={location} onChange={setLocation} />
             </div>
 
             <button

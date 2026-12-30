@@ -35,7 +35,6 @@ export async function GET(
         createdAt: posts.createdAt,
         updatedAt: posts.updatedAt,
         authorName: users.fullName,
-        authorEmail: users.email,
         authorAvatar: users.avatarUrl,
         authorUniversity: users.university,
         authorDepartment: users.department,
@@ -50,6 +49,13 @@ export async function GET(
     if (!result[0]) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
+
+    const viewer = await getCurrentUser();
+    const canManage = viewer?.id === result[0].authorId || viewer?.role === "admin";
+    if (result[0].status !== "approved" && !canManage) {
+      return NextResponse.json({error:"Post not found"},{status:404});
+    }
+    if (!canManage) result[0].adminNotes = null;
 
     // Increment view count
     await db
@@ -90,7 +96,7 @@ export async function GET(
     return NextResponse.json({
       post: result[0],
       applicationsCount: applicationsList.length,
-      applications: applicationsList,
+      applications: canManage ? applicationsList : [],
       answers: answersList,
     });
   } catch (error: any) {

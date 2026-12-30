@@ -26,9 +26,9 @@ export default function AdminDashboardPage() {
 
   // Award points form state
   const [awardUserId, setAwardUserId] = useState("");
-  const [amountCoins, setAmountCoins] = useState("50");
-  const [amountXp, setAmountXp] = useState("100");
-  const [awardReason, setAwardReason] = useState("Excellence in community problem solving and cross-university collaboration");
+  const [amountCoins, setAmountCoins] = useState("");
+  const [amountXp, setAmountXp] = useState("");
+  const [awardReason, setAwardReason] = useState("");
   const [awardMsg, setAwardMsg] = useState("");
   const [moderationMsg, setModerationMsg] = useState("");
 
@@ -38,9 +38,6 @@ export default function AdminDashboardPage() {
       const res = await fetch("/api/admin");
       const resData = await res.json();
       setData(resData);
-      if (resData.recentUsers && resData.recentUsers.length > 0 && !awardUserId) {
-        setAwardUserId(resData.recentUsers[0].id);
-      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -61,6 +58,7 @@ export default function AdminDashboardPage() {
         body: JSON.stringify({ status }),
       });
       const resJson = await res.json();
+      if (!res.ok) throw new Error(resJson.error || "Moderation failed");
       setModerationMsg(resJson.message || `Post ${status}`);
       await fetchAdminData();
     } catch (err: any) {
@@ -84,7 +82,9 @@ export default function AdminDashboardPage() {
         }),
       });
       const resJson = await res.json();
+      if (!res.ok) throw new Error(resJson.error || "Award failed");
       setAwardMsg(resJson.message || "Points awarded successfully!");
+      setAmountCoins("");setAmountXp("");setAwardReason("");setAwardUserId("");
       await fetchAdminData();
     } catch (err: any) {
       alert(err.message);
@@ -105,7 +105,7 @@ export default function AdminDashboardPage() {
         <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 text-xs space-y-2">
           <AlertTriangle className="w-8 h-8 mx-auto" />
           <h2 className="font-semibold text-sm">Access Denied: Administrator Role Required</h2>
-          <p>Please switch your demo role to <strong>Admin</strong> using the top banner to inspect moderation queues.</p>
+          <p>Sign in with an authorized administrator account to access moderation.</p>
         </div>
       </DashboardLayout>
     );
@@ -137,7 +137,7 @@ export default function AdminDashboardPage() {
           <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
             <span className="text-xs text-slate-400 font-semibold">Total Users</span>
             <strong className="text-xl font-semibold text-slate-900 dark:text-white block mt-1">
-              {a.totalUsers || 10}
+              {a.totalUsers ?? 0}
             </strong>
           </div>
 
@@ -151,14 +151,14 @@ export default function AdminDashboardPage() {
           <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
             <span className="text-xs text-indigo-500 font-semibold">Cross-Uni Teams</span>
             <strong className="text-xl font-semibold text-indigo-600 block mt-1">
-              {a.totalTeams || 3}
+              {a.totalTeams ?? 0}
             </strong>
           </div>
 
           <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
             <span className="text-xs text-emerald-500 font-semibold">Completed Projects</span>
             <strong className="text-xl font-semibold text-emerald-600 block mt-1">
-              {a.completedTasksCount || 1}
+              {a.completedTasksCount ?? 0}
             </strong>
           </div>
         </div>
@@ -310,10 +310,12 @@ export default function AdminDashboardPage() {
                   Target Contributor
                 </label>
                 <select
+                  required
                   value={awardUserId}
                   onChange={(e) => setAwardUserId(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                 >
+                  <option value="">Select a contributor</option>
                   {(data?.recentUsers || []).map((u: any) => (
                     <option key={u.id} value={u.id}>
                       {u.fullName} ({u.email}) — {u.university || u.role}
@@ -328,7 +330,7 @@ export default function AdminDashboardPage() {
                     Merit Coins
                   </label>
                   <input
-                    type="number"
+                    type="number" min="0" step="1"
                     value={amountCoins}
                     onChange={(e) => setAmountCoins(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
@@ -340,7 +342,7 @@ export default function AdminDashboardPage() {
                     Experience Points (XP)
                   </label>
                   <input
-                    type="number"
+                    type="number" min="0" step="1"
                     value={amountXp}
                     onChange={(e) => setAmountXp(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"

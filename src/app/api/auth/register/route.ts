@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { isBangladeshDistrict } from "@/data/bangladesh";
 import bcrypt from "bcryptjs";
 import { createToken, setSessionCookie } from "@/lib/auth";
 
@@ -9,16 +10,16 @@ export async function POST(req: Request) {
   try {
     const { email, password, fullName, role, university, department, batch, location } = await req.json();
 
-    if (!email || !password || !fullName) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+        typeof password !== "string" || password.length < 8 || Buffer.byteLength(password, "utf8") > 72 ||
+        typeof fullName !== "string" || !fullName.trim() || !isBangladeshDistrict(location)) {
+      return NextResponse.json({ error: "Enter a valid email, name, password (8–72 bytes), and Bangladesh district." }, { status: 400 });
     }
-
-    // Never allow public registration to grant admin access
-    let assignedRole = role || "general_user";
-    if (assignedRole === "admin") {
-      assignedRole = "general_user";
+    const allowedRoles = ["general_user","university_student","professional"];
+    const assignedRole = allowedRoles.includes(role) ? role : "general_user";
+    if (assignedRole === "university_student" && (typeof university !== "string" || !university.trim())) {
+      return NextResponse.json({error:"University is required for student accounts."},{status:400});
     }
-
     const existing = await db.select().from(users).where(eq(users.email, email.toLowerCase().trim())).limit(1);
     if (existing[0]) {
       return NextResponse.json({ error: "An account with this email already exists" }, { status: 409 });
@@ -31,16 +32,18 @@ export async function POST(req: Request) {
       .values({
         email: email.toLowerCase().trim(),
         passwordHash,
-        fullName,
+        fullName: fullName.trim(),
         role: assignedRole,
+        isEmailVerified: false,
+        isStudentVerified: false,
         university: assignedRole === "university_student" ? university : null,
         department: assignedRole === "university_student" ? department : null,
         batch: assignedRole === "university_student" ? batch : null,
-        location: location || "Dhaka, Bangladesh",
-        availability: "available_for_work",
+        location,
+        availability: "unavailable",
         rank: "Newbie",
-        meritCoins: 25, // welcome bonus
-        xp: 25,
+        meritCoins: 0,
+        xp: 0,
       })
       .returning();
 

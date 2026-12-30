@@ -2,13 +2,16 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { posts, users, auditLogs, notifications } from "@/db/schema";
 import { eq, desc, and, or, ilike, sql } from "drizzle-orm";
+import { isBangladeshDistrict } from "@/data/bangladesh";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category"); // help | forum | achievement | all
-    const status = searchParams.get("status") || "approved"; // approved | pending | all
+    const requestedStatus = searchParams.get("status") || "approved";
+    const currentUser = requestedStatus !== "approved" ? await getCurrentUser() : null;
+    const status = currentUser?.role === "admin" ? requestedStatus : "approved"; // approved | pending | all
     const paidType = searchParams.get("paid_type"); // paid | unpaid | all
     const search = searchParams.get("q");
     const authorId = searchParams.get("author_id");
@@ -66,7 +69,6 @@ export async function GET(req: Request) {
         createdAt: posts.createdAt,
         updatedAt: posts.updatedAt,
         authorName: users.fullName,
-        authorEmail: users.email,
         authorAvatar: users.avatarUrl,
         authorUniversity: users.university,
         authorDepartment: users.department,
@@ -112,8 +114,8 @@ export async function POST(req: Request) {
       mediaUrl,
     } = body;
 
-    if (!title || !description || !category) {
-      return NextResponse.json({ error: "Title, description, and category are required" }, { status: 400 });
+    if (!title || !description || !["help","forum","achievement"].includes(category) || (!isBangladeshDistrict(location) && location !== "Online, Bangladesh")) {
+      return NextResponse.json({ error: "Title, description, category, and a Bangladesh location are required" }, { status: 400 });
     }
 
     // According to Section 7: newly submitted posts enter administrator's Pending Approval queue
@@ -128,7 +130,7 @@ export async function POST(req: Request) {
         status: initialStatus,
         title,
         description,
-        location: location || "Bangladesh",
+        location,
         paidType: paidType || "unpaid",
         budget: budget || (paidType === "paid" ? "Negotiable" : "Unpaid / Volunteer"),
         applicationPreference: applicationPreference || "either",

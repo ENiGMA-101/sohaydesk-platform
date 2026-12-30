@@ -13,7 +13,11 @@ export async function GET(req: Request) {
     const currentUser = await getCurrentUser();
 
     if (postId) {
-      // Return all applications for a specific post (owner's view)
+      // Only the post owner or an administrator may review applications.
+      if (!currentUser) return NextResponse.json({error:"Unauthorized"}, {status:401});
+      const [post] = await db.select({authorId:posts.authorId}).from(posts).where(eq(posts.id,postId)).limit(1);
+      if (!post) return NextResponse.json({error:"Post not found"}, {status:404});
+      if (post.authorId !== currentUser.id && currentUser.role !== "admin") return NextResponse.json({error:"Forbidden"},{status:403});
       const apps = await db
         .select({
           id: applications.id,
@@ -35,6 +39,7 @@ export async function GET(req: Request) {
           submitterRank: users.rank,
           submitterMeritCoins: users.meritCoins,
           submitterCvUrl: users.cvUrl,
+          cvVisibility: users.cvVisibility,
         })
         .from(applications)
         .leftJoin(users, eq(applications.submittedByUserId, users.id))
@@ -43,7 +48,9 @@ export async function GET(req: Request) {
 
       // For team applicants, also fetch team info
       const appsWithTeamData = await Promise.all(
-        apps.map(async (app) => {
+        apps.map(async (record) => {
+          const {cvVisibility, ...app} = record;
+          if (!app.cvAuthorized || cvVisibility === "private") app.submitterCvUrl = null;
           if (app.applicantType === "team") {
             const team = await db.select().from(teams).where(eq(teams.id, app.applicantId)).limit(1);
             return {
@@ -192,7 +199,7 @@ export async function POST(req: Request) {
         proposal,
         estimatedDuration,
         proposedPrice: proposedPrice || (post.paidType === "paid" ? post.budget : "Volunteer"),
-        cvAuthorized: cvAuthorized ?? true,
+        cvAuthorized: cvAuthorized === true,
         status: "pending",
         participantsSnapshot,
       })

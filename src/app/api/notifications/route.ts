@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
@@ -47,7 +47,7 @@ export async function PATCH(req: Request) {
       await db
         .update(notifications)
         .set({ isRead: true })
-        .where(eq(notifications.id, id));
+        .where(and(eq(notifications.id, id), eq(notifications.userId,currentUser.id)));
 
       return NextResponse.json({ success: true, message: "Notification marked as read." });
     }

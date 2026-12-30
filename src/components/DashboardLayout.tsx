@@ -1,5 +1,7 @@
 "use client";
 
+import { Avatar } from "@/components/Avatar";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -45,7 +47,7 @@ interface DashboardLayoutProps {
 export function DashboardLayout({ children, rightSidebar }: DashboardLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, unreadCount, language, isDarkMode, toggleLanguage, toggleDarkMode, switchDemoRole, logout } = useAuth();
+  const { user, unreadCount, language, isDarkMode, toggleLanguage, toggleDarkMode, logout } = useAuth();
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
@@ -70,6 +72,7 @@ export function DashboardLayout({ children, rightSidebar }: DashboardLayoutProps
     { href: "/teams/create", label: language === "bn" ? "টিম তৈরি করুন" : "Create Team", icon: UserPlus },
     { href: "/my-applications", label: language === "bn" ? "আমার আবেদন" : "My Applications", icon: FileText },
     { href: "/tasks", label: language === "bn" ? "আমার টাস্ক" : "My Tasks", icon: CheckSquare },
+    { href: "/campuses", label: language === "bn" ? "বিশ্ববিদ্যালয় ডিরেক্টরি" : "Campus directory", icon: GraduationCap },
     { href: "/events", label: language === "bn" ? "বিশ্ববিদ্যালয় ইভেন্ট" : "University Events", icon: Calendar },
     { href: "/skills-hub", label: language === "bn" ? "দক্ষতা ও সার্টিফিকেট" : "Skill Programs", icon: GraduationCap },
     { href: "/leaderboard", label: language === "bn" ? "লিডারবোর্ড" : "Leaderboard", icon: Trophy },
@@ -83,57 +86,6 @@ export function DashboardLayout({ children, rightSidebar }: DashboardLayoutProps
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors">
-      {/* Top Banner: Quick Demo Account Switcher */}
-      <div className="bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 z-40">
-        <div className="flex items-center gap-2">
-          <span className="text-slate-600 dark:text-slate-300 font-medium px-1 py-0.5 rounded text-xs">
-            Demo mode
-          </span>
-          <span className="hidden sm:inline">
-            Signed in as: <strong className="text-slate-900 dark:text-white">{user?.fullName || "Guest"}</strong> (
-            <span className="capitalize">{user?.role?.replace("_", " ") || "Student"}</span>)
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-500 hidden md:inline">Switch demo account:</span>
-          <div className="flex flex-wrap items-center gap-1">
-            <button
-              onClick={() => switchDemoRole("student")}
-              className={`px-2 py-0.5 rounded transition ${
-                user?.email?.includes("tanvir") ? "bg-indigo-700 text-white font-medium" : "bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
-              }`}
-            >
-              BUET student
-            </button>
-            <button
-              onClick={() => switchDemoRole("admin")}
-              className={`px-2 py-0.5 rounded transition ${
-                user?.role === "admin" ? "bg-indigo-700 text-white font-medium" : "bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
-              }`}
-            >
-              Admin
-            </button>
-            <button
-              onClick={() => switchDemoRole("professional")}
-              className={`px-2 py-0.5 rounded transition ${
-                user?.email?.includes("dr.sadia") ? "bg-indigo-700 text-white font-medium" : "bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
-              }`}
-            >
-              Mentor
-            </button>
-            <button
-              onClick={() => switchDemoRole("general_user")}
-              className={`px-2 py-0.5 rounded transition ${
-                user?.email?.includes("rahim") ? "bg-indigo-700 text-white font-medium" : "bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
-              }`}
-            >
-              Shop owner
-            </button>
-          </div>
-        </div>
-      </div>
-
       {/* Main Top Navigation */}
       <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 h-16 flex items-center justify-between gap-1 px-3 lg:px-6">
         <div className="flex items-center gap-1 sm:gap-4 shrink-0">
@@ -165,7 +117,7 @@ export function DashboardLayout({ children, rightSidebar }: DashboardLayoutProps
         <div className="flex items-center gap-1 sm:gap-3 shrink-0">
           {/* Create Post Button */}
           <button
-            onClick={() => setIsCreatePostOpen(true)}
+            onClick={() => user ? setIsCreatePostOpen(true) : router.push("/login")}
             className="hidden sm:flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition"
           >
             <PlusCircle className="w-4 h-4" />
@@ -212,11 +164,7 @@ export function DashboardLayout({ children, rightSidebar }: DashboardLayoutProps
                 onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
                 className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
-                <img
-                  src={user.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"}
-                  alt={user.fullName}
-                  className="w-8 h-8 rounded-full object-cover border border-indigo-200 dark:border-indigo-800"
-                />
+                <Avatar src={user.avatarUrl} name={user.fullName} className="w-8 h-8 rounded-full object-cover border border-indigo-200 dark:border-indigo-800" />
                 <div className="hidden xl:flex flex-col text-left leading-none">
                   <span className="text-xs font-semibold text-slate-900 dark:text-white truncate max-w-[120px]">
                     {user.fullName}
@@ -421,7 +369,7 @@ export function DashboardLayout({ children, rightSidebar }: DashboardLayoutProps
           <HelpCircle className="w-4 h-4" />
           <span>Help</span>
         </Link>
-        <button onClick={() => setIsCreatePostOpen(true)} className="flex flex-col items-center gap-0.5 text-indigo-600">
+        <button onClick={() => user ? setIsCreatePostOpen(true) : router.push("/login")} className="flex flex-col items-center gap-0.5 text-indigo-600">
           <PlusCircle className="w-6 h-6" />
           <span className="font-semibold">Post</span>
         </button>

@@ -17,9 +17,9 @@ export function ApplyModal({ post, isOpen, onClose, onApplicationSuccess }: Appl
   const [myTeams, setMyTeams] = useState<any[]>([]);
   const [selectedTeamId, setSelectedTeamId] = useState("");
   const [proposal, setProposal] = useState("");
-  const [estimatedDuration, setEstimatedDuration] = useState("7 Days");
+  const [estimatedDuration, setEstimatedDuration] = useState("");
   const [proposedPrice, setProposedPrice] = useState(post?.budget || "Negotiable");
-  const [cvAuthorized, setCvAuthorized] = useState(true);
+  const [cvAuthorized, setCvAuthorized] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -161,7 +161,7 @@ export function ApplyModal({ post, isOpen, onClose, onApplicationSuccess }: Appl
                 >
                   {myTeams.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.name} ({t.members?.length || 1} members) — {t.specialization}
+                      {t.name} ({t.members?.length ?? 0} members) — {t.specialization}
                     </option>
                   ))}
                 </select>

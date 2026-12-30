@@ -1,5 +1,7 @@
 "use client";
 
+import { Avatar } from "@/components/Avatar";
+
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/DashboardLayout";
@@ -91,11 +93,7 @@ export default function TeamsPage() {
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={team.logoUrl || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=100"}
-                        alt={team.name}
-                        className="w-12 h-12 rounded-lg object-cover border border-slate-200"
-                      />
+                      <Avatar src={team.logoUrl} name={team.name} className="w-12 h-12 rounded-lg object-cover border border-slate-200" />
                       <div>
                         <Link
                           href={`/teams/${team.id}`}
@@ -121,7 +119,7 @@ export default function TeamsPage() {
                   {/* Members list */}
                   <div className="mb-3">
                     <span className="text-xs font-semibold text-slate-400 block mb-1">
-                      Team Members ({team.members?.length || 1}/{team.maxMembers}):
+                      Team Members ({team.members?.length ?? 0}/{team.maxMembers}):
                     </span>
                     <div className="flex flex-wrap gap-1">
                       {(team.members || []).map((m: any, i: number) => (

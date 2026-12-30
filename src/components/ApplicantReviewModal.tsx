@@ -1,5 +1,7 @@
 "use client";
 
+import { Avatar } from "@/components/Avatar";
+
 import React, { useState, useEffect } from "react";
 import { X, CheckCircle, XCircle, Users, User, Clock, DollarSign, ShieldAlert, Award } from "lucide-react";
 
@@ -127,11 +129,7 @@ export function ApplicantReviewModal({
                   {/* Submitter Info */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={app.submitterAvatar || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"}
-                        alt={app.submitterName}
-                        className="w-10 h-10 rounded-full object-cover"
-                      />
+                      <Avatar src={app.submitterAvatar} name={app.submitterName} className="w-10 h-10 rounded-full object-cover" />
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-slate-900 dark:text-white text-sm">

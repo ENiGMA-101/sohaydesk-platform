@@ -39,7 +39,7 @@ export async function POST(req: Request) {
         websiteUrl,
         facebookUrl,
         category,
-        logoUrl: logoUrl || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=150&auto=format&fit=crop&q=80",
+        logoUrl: logoUrl || null,
         isActive: true,
       })
       .returning();

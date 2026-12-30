@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { users, userSkills } from "@/db/schema";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 export async function GET(req: Request) {
   try {
@@ -16,7 +16,6 @@ export async function GET(req: Request) {
       .select({
         id: users.id,
         fullName: users.fullName,
-        email: users.email,
         role: users.role,
         avatarUrl: users.avatarUrl,
         headline: users.headline,
@@ -73,7 +72,7 @@ export async function GET(req: Request) {
             proficiencyLevel: userSkills.proficiencyLevel,
           })
           .from(userSkills)
-          .where(desc(userSkills.createdAt));
+          .where(eq(userSkills.userId, u.id)).orderBy(desc(userSkills.createdAt));
 
         return {
           ...u,

@@ -12,6 +12,7 @@ import {
 } from "@/db/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
+import { isBangladeshDistrict } from "@/data/bangladesh";
 
 export async function GET(
   req: Request,
@@ -77,7 +78,7 @@ export async function GET(
     const achievements = await db
       .select()
       .from(posts)
-      .where(and(eq(posts.authorId, id), eq(posts.category, "achievement")))
+      .where(and(eq(posts.authorId, id), eq(posts.category, "achievement"), eq(posts.status, "approved")))
       .orderBy(desc(posts.createdAt));
 
     // 6. CV Visibility authorization check
@@ -90,7 +91,7 @@ export async function GET(
     const profile = {
       id: user.id,
       fullName: user.fullName,
-      email: user.email,
+      email: currentUser?.id === id ? user.email : undefined,
       role: user.role,
       avatarUrl: user.avatarUrl,
       coverUrl: user.coverUrl,
@@ -162,6 +163,14 @@ export async function PATCH(
       skillsList,
     } = body;
 
+    if (location !== undefined && !isBangladeshDistrict(location)) {
+      return NextResponse.json({error:"Select a Bangladesh district."},{status:400});
+    }
+    const previous = await db.select({university:users.university, department:users.department,batch:users.batch}).from(users).where(eq(users.id,id)).limit(1);
+    if (!previous[0]) return NextResponse.json({error:"User not found"},{status:404});
+    const changedAffiliation = (university !== undefined && university !== previous[0].university) ||
+      (department !== undefined && department !== previous[0].department) ||
+      (batch !== undefined && batch !== previous[0].batch);
     await db
       .update(users)
       .set({
@@ -170,6 +179,7 @@ export async function PATCH(
         bio: bio !== undefined ? bio : undefined,
         location: location !== undefined ? location : undefined,
         university: university !== undefined ? university : undefined,
+        isStudentVerified: changedAffiliation ? false : undefined,
         department: department !== undefined ? department : undefined,
         batch: batch !== undefined ? batch : undefined,
         availability: availability || undefined,
@@ -190,7 +200,7 @@ export async function PATCH(
           await db.insert(userSkills).values({
             userId: id,
             skillName: sk.trim(),
-            proficiencyLevel: "expert",
+            proficiencyLevel: "self_reported",
           });
         }
       }

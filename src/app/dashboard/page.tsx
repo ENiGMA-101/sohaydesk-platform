@@ -22,11 +22,12 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<"all" | "help" | "forum" | "achievement">("all");
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [dataError,setDataError] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const fetchPosts = async () => {
     try {
-      setLoading(true);
+      setLoading(true);setDataError(false);
       let url = `/api/posts?status=approved`;
       if (activeTab !== "all") {
         url += `&category=${activeTab}`;
@@ -37,8 +38,10 @@ export default function DashboardPage() {
 
       const res = await fetch(url);
       const data = await res.json();
+      if (!res.ok) throw new Error("Could not load platform records");
       setPosts(data.posts || []);
     } catch (err) {
+      setDataError(true);
       console.error("Failed to load posts:", err);
     } finally {
       setLoading(false);
@@ -57,6 +60,7 @@ export default function DashboardPage() {
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-6">
+        {dataError && <p role="status" className="p-3 rounded-lg border border-amber-200 text-amber-800 dark:text-amber-300 text-sm">Platform records could not be loaded. Please retry later.</p>}
         <header className="flex flex-wrap items-start justify-between gap-4 py-2">
           <div>
             <h1 className="text-3xl font-medium text-slate-900 dark:text-white">{language === "bn" ? "কমিউনিটি ফিড" : "Community feed"}</h1>
@@ -65,11 +69,11 @@ export default function DashboardPage() {
           <div className="flex items-center gap-4 border-l border-slate-200 dark:border-slate-800 pl-4">
             <div>
               <p className="text-xs text-slate-500">{language === "bn" ? "র‍্যাঙ্ক" : "Your rank"}</p>
-              <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{user?.rank || "Newbie"}</p>
+              <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{user?.rank || "Sign in to view"}</p>
             </div>
             <div>
               <p className="text-xs text-slate-500">Merit coins</p>
-              <p className="mt-1 text-lg font-medium tabular-nums text-indigo-700 dark:text-indigo-300">{user?.meritCoins || 0}</p>
+              <p className="mt-1 text-lg font-medium tabular-nums text-indigo-700 dark:text-indigo-300">{user?.meritCoins ?? "—"}</p>
             </div>
           </div>
         </header>

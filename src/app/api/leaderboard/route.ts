@@ -9,7 +9,6 @@ export async function GET() {
       .select({
         id: users.id,
         fullName: users.fullName,
-        email: users.email,
         role: users.role,
         avatarUrl: users.avatarUrl,
         headline: users.headline,

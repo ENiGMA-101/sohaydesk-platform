@@ -1,7 +1,10 @@
 "use client";
 
+import { Avatar } from "@/components/Avatar";
+
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { campuses } from "@/data/bangladesh";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import {
@@ -57,7 +60,7 @@ export default function PeoplePage() {
               Discover Talent & Contributors
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Find students and professionals from BUET, DU, NSU, BRAC, SUST, and connect for cross-university teams.
+              Discover actual registered community profiles from Bangladesh. Affiliations and skills are self-reported unless marked verified.
             </p>
           </div>
 
@@ -81,12 +84,7 @@ export default function PeoplePage() {
                 className="w-full px-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
               >
                 <option value="all">All Universities</option>
-                <option value="BUET">BUET</option>
-                <option value="Dhaka">University of Dhaka</option>
-                <option value="North South">North South University</option>
-                <option value="BRAC">BRAC University</option>
-                <option value="SUST">SUST</option>
-                <option value="IUT">IUT</option>
+                {campuses.map(c=><option key={c.name} value={c.name}>{c.shortName} · {c.name}</option>)}
               </select>
             </div>
 
@@ -132,11 +130,7 @@ export default function PeoplePage() {
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <img
-                          src={person.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"}
-                          alt={person.fullName}
-                          className="w-12 h-12 rounded-full object-cover border border-slate-200"
-                        />
+                        <Avatar src={person.avatarUrl} name={person.fullName} className="w-12 h-12 rounded-full object-cover border border-slate-200" />
                         <div>
                           <Link
                             href={`/profile/${person.id}`}

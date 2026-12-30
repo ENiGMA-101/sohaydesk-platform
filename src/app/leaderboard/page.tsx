@@ -1,5 +1,7 @@
 "use client";
 
+import { Avatar } from "@/components/Avatar";
+
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/DashboardLayout";
@@ -87,11 +89,7 @@ export default function LeaderboardPage() {
                       </div>
 
                       <Link href={`/profile/${user.id}`}>
-                        <img
-                          src={user.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"}
-                          alt={user.fullName}
-                          className="w-10 h-10 rounded-full object-cover border border-slate-200"
-                        />
+                        <Avatar src={user.avatarUrl} name={user.fullName} className="w-10 h-10 rounded-full object-cover border border-slate-200" />
                       </Link>
 
                       <div>

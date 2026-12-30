@@ -1,5 +1,7 @@
 "use client";
 
+import { Avatar } from "@/components/Avatar";
+
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -21,23 +23,25 @@ function AiMatchContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
 
+  const [matchError, setMatchError] = useState("");
+  const [matchedOnce, setMatchedOnce] = useState(false);
   const [activeTab, setActiveTab] = useState<"search" | "team_match" | "cv_extract">("search");
 
   // Semantic Search state
   const [searchQuery, setSearchQuery] = useState(
-    initialQuery || "I need someone to build a simple inventory management system for my local shop in Dhanmondi."
+    initialQuery
   );
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<any>(null);
 
   // Team Match state
-  const [projectSkills, setProjectSkills] = useState("Next.js, PostgreSQL, UI/UX Design, Business Analysis");
+  const [projectSkills, setProjectSkills] = useState("");
   const [matching, setMatching] = useState(false);
   const [recommendedMembers, setRecommendedMembers] = useState<any[]>([]);
 
   // CV Extract state
   const [cvText, setCvText] = useState(
-    "Experienced in Next.js 16, React, Node.js, PostgreSQL, Tailwind CSS, System Architecture, Docker, and UI/UX Design with Figma. Former BUET Hackathon 2nd Runner Up."
+    ""
   );
   const [extracting, setExtracting] = useState(false);
   const [extractedData, setExtractedData] = useState<any>(null);
@@ -48,15 +52,17 @@ function AiMatchContent() {
 
     try {
       setSearching(true);
+      setMatchError(""); setSearchResults(null);
       const res = await fetch("/api/ai/match", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "semantic_search", query: textToSearch }),
       });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Search unavailable");
       setSearchResults(data.results);
     } catch (err) {
-      console.error(err);
+      setMatchError(err instanceof Error ? err.message : "Unable to complete request.");
     } finally {
       setSearching(false);
     }
@@ -65,6 +71,7 @@ function AiMatchContent() {
   const executeTeamRecommendation = async () => {
     try {
       setMatching(true);
+      setMatchError(""); setMatchedOnce(false); setRecommendedMembers([]);
       const skillsArr = projectSkills.split(",").map((s) => s.trim()).filter(Boolean);
       const res = await fetch("/api/ai/match", {
         method: "POST",
@@ -72,9 +79,11 @@ function AiMatchContent() {
         body: JSON.stringify({ action: "team_recommendation", projectSkills: skillsArr }),
       });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Matching unavailable");
+      setMatchedOnce(true);
       setRecommendedMembers(data.recommendedMembers || []);
     } catch (err) {
-      console.error(err);
+      setMatchError(err instanceof Error ? err.message : "Unable to complete request.");
     } finally {
       setMatching(false);
     }
@@ -83,15 +92,17 @@ function AiMatchContent() {
   const executeCvExtraction = async () => {
     try {
       setExtracting(true);
+      setMatchError(""); setExtractedData(null);
       const res = await fetch("/api/ai/match", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "extract_cv_skills", cvText }),
       });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Extraction unavailable");
       setExtractedData(data);
     } catch (err) {
-      console.error(err);
+      setMatchError(err instanceof Error ? err.message : "Unable to complete request.");
     } finally {
       setExtracting(false);
     }
@@ -101,10 +112,7 @@ function AiMatchContent() {
     if (initialQuery) {
       setSearchQuery(initialQuery);
       executeSemanticSearch(initialQuery);
-    } else {
-      executeSemanticSearch();
     }
-    executeTeamRecommendation();
   }, [initialQuery]);
 
   return (
@@ -116,13 +124,14 @@ function AiMatchContent() {
           <span>Match by project and skill</span>
         </div>
         <h1 className="text-xl sm:text-2xl font-semibold">
-          AI match
+          Skills and request matching
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
-          Multilingual semantic understanding in Bangla and English. Match problems with multidisciplinary university squads, extract verified skills, and assemble balanced project teams.
+          Keyword-based matching in Bangla and English, using actual request and profile data. Results are relevance indicators, not verified competence or AI confidence.
         </p>
       </div>
 
+      {matchError && <p role="alert" className="p-4 text-sm text-rose-700 dark:text-rose-300 border border-rose-200 rounded-lg">{matchError}</p>}
       {/* Mode Selector Tabs */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 grid grid-cols-3 gap-1 text-xs font-semibold">
         <button
@@ -212,7 +221,7 @@ function AiMatchContent() {
                 className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs flex items-center gap-2 transition"
               >
                 <SearchCheck className="w-3.5 h-3.5" />
-                {searching ? "Searching meaning..." : "Semantic Match"}
+                {searching ? "Searching..." : "Find matches"}
               </button>
             </div>
           </div>
@@ -220,12 +229,14 @@ function AiMatchContent() {
           {/* Results Grid */}
           {searchResults && (
             <div className="space-y-4">
+              {searchResults.posts?.length===0 && searchResults.teams?.length===0 && searchResults.people?.length===0 && <p className="text-sm text-slate-500">No matching community records found.</p>}
+              {searchResults.people?.length>0 && <div className="p-4 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 space-y-3"><h2 className="font-semibold">Matching profiles</h2>{searchResults.people.map((u:any)=><Link key={u.id} href={`/profile/${u.id}`} className="flex items-center gap-3 text-sm"><Avatar name={u.fullName} src={u.avatarUrl}/><span>{u.fullName}<span className="block text-xs text-slate-500">{u.university||u.headline}</span></span></Link>)}</div>}
               {/* Matched Help Posts */}
               {searchResults.posts?.length > 0 && (
                 <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
                   <h2 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                     <HelpCircle className="w-4 h-4 text-indigo-600" />
-                    Semantically Relevant Help Requests ({searchResults.posts.length})
+                    Matching community posts ({searchResults.posts.length})
                   </h2>
                   <div className="space-y-2">
                     {searchResults.posts.map((p: any) => (
@@ -237,7 +248,7 @@ function AiMatchContent() {
                           <strong className="text-slate-900 dark:text-white text-sm block">{p.title}</strong>
                           <p className="text-slate-500 text-xs mt-0.5 line-clamp-1">{p.description}</p>
                           <span className="text-xs text-emerald-600 font-semibold mt-1 inline-block">
-                            Match Confidence Score: {p.matchScore * 10}%
+                            Relevance points: {p.matchScore}
                           </span>
                         </div>
                         <Link
@@ -257,7 +268,7 @@ function AiMatchContent() {
                 <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
                   <h2 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                     <Users className="w-4 h-4 text-emerald-600" />
-                    Compatible Cross-University Teams ({searchResults.teams.length})
+                    Matching teams ({searchResults.teams.length})
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     {searchResults.teams.map((t: any) => (
@@ -270,7 +281,7 @@ function AiMatchContent() {
                         <p className="text-slate-500 text-xs mt-1 line-clamp-2">{t.description}</p>
                         <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
                           <span className="text-xs text-emerald-600 font-semibold">
-                            Semantic Score: {t.matchScore * 12}%
+                            Relevance points: {t.matchScore}
                           </span>
                           <Link href={`/teams/${t.id}`} className="text-indigo-600 hover:underline font-semibold">
                             View Team →
@@ -311,7 +322,7 @@ function AiMatchContent() {
               />
               <button
                 onClick={executeTeamRecommendation}
-                disabled={matching}
+                disabled={matching || !projectSkills.trim()}
                 className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
               >
                 {matching ? "Analyzing..." : "Find Members"}
@@ -319,6 +330,7 @@ function AiMatchContent() {
             </div>
           </div>
 
+          {matchedOnce && recommendedMembers.length===0 && <p className="text-sm text-slate-500">No available members have listed these skills yet.</p>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             {recommendedMembers.map((mem) => (
               <div
@@ -326,20 +338,16 @@ function AiMatchContent() {
                 className="p-4 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-3">
-                  <img
-                    src={mem.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"}
-                    alt=""
-                    className="w-10 h-10 rounded-full object-cover"
-                  />
+                  <Avatar src={mem.avatarUrl} name={mem.fullName} className="w-10 h-10 rounded-full object-cover" />
                   <div>
                     <strong className="font-semibold text-slate-900 dark:text-white">{mem.fullName}</strong>
                     <p className="text-indigo-600 font-semibold text-xs">{mem.headline || "Specialist"}</p>
-                    <span className="text-xs text-slate-400">{mem.complementaryReason}</span>
+                    <span className="text-xs text-slate-400">Matched profile skills: {mem.matchedSkills?.join(", ")}</span>
                   </div>
                 </div>
 
                 <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-semibold">
-                  {mem.compatibilityScore}% Match
+                  {mem.matchedCount}/{mem.requestedCount} skills
                 </span>
               </div>
             ))}
@@ -352,10 +360,10 @@ function AiMatchContent() {
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 text-xs">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              CV Skill Extraction & Profile Optimization
+              CV skill extraction
             </h2>
             <p className="text-slate-500 mt-0.5">
-              Section 15: With user consent, extract relevant skills from PDF CV text and suggest profile enhancements.
+              Paste your own CV text to identify listed skill names. No assessment or verification is performed.
             </p>
           </div>
 
@@ -373,17 +381,17 @@ function AiMatchContent() {
 
           <button
             onClick={executeCvExtraction}
-            disabled={extracting}
+            disabled={extracting || !cvText.trim()}
             className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-2"
           >
             <SearchCheck className="w-4 h-4" />
-            {extracting ? "Extracting..." : "Analyze CV & Extract Verified Skills"}
+            {extracting ? "Extracting..." : "Find mentioned skills"}
           </button>
 
           {extractedData && (
             <div className="p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40 space-y-3">
               <strong className="text-emerald-900 dark:text-emerald-300 text-sm block font-semibold">
-                Extracted Skills & Competencies ({extractedData.extractedSkills?.length || 0}):
+                Skills mentioned in the supplied text ({extractedData.extractedSkills?.length || 0}):
               </strong>
 
               <div className="flex flex-wrap gap-2">
@@ -398,9 +406,7 @@ function AiMatchContent() {
               </div>
 
               <div className="pt-2 border-t border-emerald-100 dark:border-emerald-900 text-slate-600 dark:text-slate-400 space-y-1">
-                <p>Readability Score: <strong>{extractedData.analysis.readabilityScore}/100</strong></p>
-                <p>Suggested Headline: <strong>{extractedData.analysis.suggestedHeadline}</strong></p>
-              </div>
+                <p>{extractedData.method}</p>              </div>
             </div>
           )}
         </div>

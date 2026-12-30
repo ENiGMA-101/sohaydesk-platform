@@ -4,7 +4,13 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
-const JWT_SECRET = process.env.JWT_SECRET || "sohaydesk-bangladesh-super-secure-jwt-key-2026";
+function jwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < 32 || secret.startsWith("replace-with-")) {
+    throw new Error("Configure JWT_SECRET with a strong random value of at least 32 characters.");
+  }
+  return secret;
+}
 const COOKIE_NAME = "sohaydesk_session";
 
 export interface SessionUser {
@@ -34,14 +40,14 @@ export function createToken(user: SessionUser): string {
       xp: user.xp,
       avatarUrl: user.avatarUrl,
     },
-    JWT_SECRET,
+    jwtSecret(),
     { expiresIn: "7d" }
   );
 }
 
 export function verifyToken(token: string): SessionUser | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as SessionUser;
+    return jwt.verify(token, jwtSecret()) as SessionUser;
   } catch {
     return null;
   }
@@ -53,7 +59,6 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     const token = cookieStore.get(COOKIE_NAME)?.value;
 
     if (!token) {
-      // Default to seeded Tanvir Hasan or Farhan Rahman if no cookie, or return null
       return null;
     }
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { Avatar } from "@/components/Avatar";
+
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -283,11 +285,7 @@ export default function TaskDetailPage() {
                 className="p-4 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3">
-                  <img
-                    src={c.userAvatar || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"}
-                    alt={c.userName}
-                    className="w-10 h-10 rounded-full object-cover"
-                  />
+                  <Avatar src={c.userAvatar} name={c.userName} className="w-10 h-10 rounded-full object-cover" />
                   <div>
                     <strong className="font-semibold text-slate-900 dark:text-white text-sm">{c.userName}</strong>
                     <p className="text-indigo-600 font-semibold text-xs">Role: {c.rolePerformed}</p>

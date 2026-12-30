@@ -2,6 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { CampusPhoto, PublicEventCards, LearningResourceCards } from "@/components/BangladeshDirectory";
+import { campusPhotos } from "@/data/bangladesh";
+import { Avatar } from "@/components/Avatar";
 import { SohayLogo } from "@/components/SohayLogo";
 import {
   ArrowRight,
@@ -25,11 +28,10 @@ import {
 export default function LandingPage() {
   const [helpPosts, setHelpPosts] = useState<any[]>([]);
   const [featuredTeams, setFeaturedTeams] = useState<any[]>([]);
-  const [eventsList, setEventsList] = useState<any[]>([]);
   const [partners, setPartners] = useState<any[]>([]);
 
   useEffect(() => {
-    // Load sample showcase data
+    // Load only platform records
     fetch("/api/posts?category=help&status=approved")
       .then((r) => r.json())
       .then((d) => setHelpPosts((d.posts || []).slice(0, 3)))
@@ -40,11 +42,6 @@ export default function LandingPage() {
       .then((d) => setFeaturedTeams((d.teams || []).slice(0, 2)))
       .catch(console.error);
 
-    fetch("/api/events")
-      .then((r) => r.json())
-      .then((d) => setEventsList((d.events || []).slice(0, 3)))
-      .catch(console.error);
-
     fetch("/api/partners")
       .then((r) => r.json())
       .then((d) => setPartners(d.partners || []))
@@ -53,11 +50,6 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans selection:bg-indigo-500 selection:text-white">
-      {/* Top Notice: Sample Data Clarification */}
-      <div className="bg-slate-900 text-slate-300 text-xs py-1 px-4 text-center border-b border-slate-800">
-        <span className="font-semibold text-emerald-400">Notice:</span> Fictional Bangladesh demonstration accounts & sample data are displayed for prototype evaluation.
-      </div>
-
       {/* Navigation */}
       <nav className="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 h-16 flex items-center justify-between gap-2 px-4 sm:px-8 max-w-7xl mx-auto">
         <SohayLogo size="md" showTagline={true} />
@@ -72,6 +64,7 @@ export default function LandingPage() {
           <Link href="/people" className="hover:text-indigo-600 transition">
             Talent Discovery
           </Link>
+          <Link href="/campuses" className="hover:text-indigo-600 transition">Campuses</Link>
           <Link href="/events" className="hover:text-indigo-600 transition">
             Events
           </Link>
@@ -374,89 +367,13 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Upcoming University Events */}
-      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h2 className="text-2xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              <Calendar className="w-6 h-6 text-amber-600" />
-              Upcoming University Events
-            </h2>
-            <p className="text-xs text-slate-500 mt-1">
-              Hackathons, career fairs, and technical workshops in Bangladesh.
-            </p>
-          </div>
-
-          <Link href="/events" className="text-xs font-semibold text-indigo-600 hover:underline flex items-center gap-1">
-            <span>View all events</span>
-            <ChevronRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {eventsList.length === 0 && <p className="col-span-full text-sm text-slate-500 py-4">No upcoming events are available right now.</p>}
-            {eventsList.map((ev) => (
-            <div
-              key={ev.id}
-              className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between"
-            >
-              <img src={ev.coverImage} alt={ev.title} className="w-full h-36 object-cover" />
-              <div className="p-5 flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                    <span className="font-semibold text-indigo-600">{ev.eventDate}</span>
-                    <span>{ev.registrationFee}</span>
-                  </div>
-                  <h3 className="font-semibold text-sm text-slate-900 dark:text-white line-clamp-2">
-                    {ev.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-1 line-clamp-2">{ev.university}</p>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-xs text-emerald-600 font-medium">
-                    {ev.availableSeats - ev.enrolledSeats} seats left
-                  </span>
-                  <Link
-                    href="/events"
-                    className="px-3 py-1 rounded-lg bg-indigo-600 text-white font-semibold text-xs hover:bg-indigo-700 transition"
-                  >
-                    Enroll Now
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Collaboration Partners Section */}
-      <section className="py-16 bg-slate-100/60 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 text-center">
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
-            Collaboration Partners & Student Computing Clubs
-          </h2>
-          <p className="text-xs text-slate-500 max-w-xl mx-auto mb-8">
-            Empowering students with verified university events, mentorship networks, and career pathways.
-          </p>
-
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            {partners.length === 0 && <p className="col-span-full text-sm text-slate-500 py-4">No partners are listed right now.</p>}
-            {partners.map((p) => (
-              <div
-                key={p.id}
-                className="p-4 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center text-center"
-              >
-                <img src={p.logoUrl} alt={p.name} className="w-10 h-10 rounded-full object-cover mb-2" />
-                <span className="font-semibold text-xs text-slate-900 dark:text-white line-clamp-2">
-                  {p.name}
-                </span>
-                <span className="text-xs text-slate-400 capitalize mt-1">
-                  {p.category.replace("_", " ")}
-                </span>
-              </div>
-            ))}
-          </div>
+      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-8"><PublicEventCards compact /></section>
+      <section className="py-16 border-y border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-2xl font-medium">Explore Bangladesh's campuses</h2><p className="text-sm text-slate-500 mt-1">Real campus photographs and official university websites.</p></div><Link href="/campuses" className="text-sm text-indigo-600 dark:text-indigo-300">Campus directory →</Link></div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{campusPhotos.map(photo=><CampusPhoto key={photo.path} photo={photo} small/>)}</div>
+          <LearningResourceCards />
+          {partners.length > 0 && <div className="pt-6 border-t border-slate-200 dark:border-slate-800"><h2 className="text-xl font-medium mb-3">Platform-listed organizations</h2><p className="text-xs text-slate-500 mb-4">Listings provided by the platform administrator; confirm affiliations with the organizations.</p><div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{partners.map(p=><div key={p.id} className="p-4 border border-slate-200 rounded-lg flex items-center gap-3"><Avatar src={p.logoUrl} name={p.name} className="w-10 h-10 rounded-lg"/><span className="text-sm font-medium">{p.name}</span></div>)}</div></div>}
         </div>
       </section>
 
@@ -496,8 +413,8 @@ export default function LandingPage() {
         </div>
 
         <div className="max-w-7xl mx-auto mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between text-slate-500 gap-2">
-          <span>© 2026 SohayDesk Bangladesh. Connect. Collaborate. Contribute.</span>
-          <span>Sample prototype data clearly identified. Built for university & community empowerment.</span>
+          <span>© SohayDesk Bangladesh. Connect. Collaborate. Contribute.</span>
+          <span>Public listings link to their official organizers.</span>
         </div>
       </footer>
     </div>

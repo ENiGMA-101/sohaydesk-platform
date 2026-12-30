@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { LearningResourceCards } from "@/components/BangladeshDirectory";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { GraduationCap, Award, CheckCircle, Trophy, ExternalLink, ShieldCheck } from "lucide-react";
@@ -10,16 +11,19 @@ export default function SkillsHubPage() {
   const [programs, setPrograms] = useState<any[]>([]);
   const [myCertificates, setMyCertificates] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [dataError,setDataError] = useState(false);
   const [claimMsg, setClaimMsg] = useState("");
 
   const fetchData = async () => {
     try {
-      setLoading(true);
+      setLoading(true);setDataError(false);
       const res = await fetch("/api/skills-hub");
       const data = await res.json();
+      if (!res.ok) throw new Error("Could not load platform records");
       setPrograms(data.programs || []);
       setMyCertificates(data.myCertificates || []);
     } catch (err) {
+      setDataError(true);
       console.error(err);
     } finally {
       setLoading(false);
@@ -30,27 +34,6 @@ export default function SkillsHubPage() {
     fetchData();
   }, []);
 
-  const handleClaim = async (programId: string) => {
-    try {
-      setClaimMsg("");
-      const res = await fetch("/api/skills-hub", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ programId }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Claim failed");
-      }
-
-      setClaimMsg(data.message || "Certificate claimed!");
-      await fetchData();
-    } catch (err: any) {
-      alert(err.message);
-    }
-  };
-
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-6">
@@ -60,10 +43,12 @@ export default function SkillsHubPage() {
             Skill Development & Certified Credentials Hub
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Curated industry curricula in partnership with BUET CSE Club, BdOSN, and professional mentors.
+            Explore genuine learning opportunities in Bangladesh. Credentials must come from the issuing provider.
           </p>
         </div>
 
+        <LearningResourceCards />
+        {dataError && <p role="status" className="p-3 rounded-lg border border-amber-200 text-amber-800 dark:text-amber-300 text-sm">Platform records could not be loaded. Please retry later.</p>}
         {claimMsg && (
           <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -76,7 +61,7 @@ export default function SkillsHubPage() {
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-amber-200 dark:border-slate-800 p-5 space-y-3">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <Trophy className="w-4 h-4 text-amber-500" />
-              Your Verified Certificates on Profile ({myCertificates.length})
+              Your recorded certificates ({myCertificates.length})
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               {myCertificates.map((cert) => (
@@ -91,7 +76,7 @@ export default function SkillsHubPage() {
                   <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between font-mono text-xs text-slate-400">
                     <span>{cert.certificateCode}</span>
                     <span className="text-emerald-600 font-semibold flex items-center gap-1">
-                      <CheckCircle className="w-3 h-3" /> Verified
+                      <CheckCircle className="w-3 h-3" /> {cert.isVerified ? "Verified" : "Unverified"}
                     </span>
                   </div>
                 </div>
@@ -105,6 +90,7 @@ export default function SkillsHubPage() {
           <div className="py-20 text-center text-xs text-slate-400">Loading skill programs...</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <h2 className="col-span-full text-lg font-medium">Platform-listed programs</h2>{programs.length===0 && <p className="col-span-full text-sm text-slate-500">No platform-listed programs yet. Explore the official resources above.</p>}
             {programs.map((prog) => {
               const hasClaimed = myCertificates.some((c) => c.programId === prog.id);
 
@@ -137,20 +123,15 @@ export default function SkillsHubPage() {
 
                   <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                     <span className="text-xs text-emerald-600 font-medium flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5" /> Industry Endorsed
+                      <ShieldCheck className="w-3.5 h-3.5" /> {prog.isVerified ? "Platform reviewed" : "Not verified"}
                     </span>
 
                     {hasClaimed ? (
                       <span className="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold flex items-center gap-1">
-                        <CheckCircle className="w-3.5 h-3.5" /> Enrolled & Certified
+                        <CheckCircle className="w-3.5 h-3.5" /> Record on profile
                       </span>
                     ) : (
-                      <button
-                        onClick={() => handleClaim(prog.id)}
-                        className="px-4 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition"
-                      >
-                        Enroll & Claim Credential
-                      </button>
+                      prog.enrollmentLink ? <a href={prog.enrollmentLink} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-indigo-600 text-white font-medium">Provider website</a> : <span className="text-xs text-slate-500">Ask the provider</span>
                     )}
                   </div>
                 </div>

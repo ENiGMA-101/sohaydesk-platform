@@ -6,7 +6,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:push": "drizzle-kit push",
+    "db:seed": "node --import tsx src/scripts/seed.ts",
+    "audit:legacy-data": "node scripts/audit-legacy-data.mjs",
+    "admin:promote": "node scripts/promote-admin.mjs",
+    "data:check": "node --import tsx scripts/check-reference-data.ts"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",

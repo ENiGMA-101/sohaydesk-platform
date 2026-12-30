@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { DistrictSelect } from "@/components/BangladeshDirectory";
 import { X, HelpCircle, MessageSquare, Award, SearchCheck, Send } from "lucide-react";
 
 interface CreatePostModalProps {
@@ -13,12 +14,12 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
   const [category, setCategory] = useState<"help" | "forum" | "achievement">("help");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [location, setLocation] = useState("Dhaka, Bangladesh");
+  const [location, setLocation] = useState("");
   const [paidType, setPaidType] = useState<"paid" | "unpaid">("paid");
-  const [budget, setBudget] = useState("BDT 10,000");
+  const [budget, setBudget] = useState("");
   const [applicationPreference, setApplicationPreference] = useState<"individual" | "team" | "either">("either");
-  const [deadline, setDeadline] = useState("14 Days");
-  const [skillsInput, setSkillsInput] = useState("Next.js, PostgreSQL, UI/UX");
+  const [deadline, setDeadline] = useState("");
+  const [skillsInput, setSkillsInput] = useState("");
   const [achievementProofUrl, setAchievementProofUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -171,7 +172,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
                   ? "e.g. Local Shop in Dhanmondi Needs Inventory Management System"
                   : category === "forum"
                   ? "e.g. How to prepare for remote global software roles from Bangladesh?"
-                  : "e.g. Team won 1st Runner Up at National Hackathon 2026!"
+                  : "Describe your actual achievement"
               }
               className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
@@ -287,13 +288,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Location</label>
-            <input
-              type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g. Dhanmondi, Dhaka"
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm"
-            />
+            <DistrictSelect value={location} onChange={setLocation} online />
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">

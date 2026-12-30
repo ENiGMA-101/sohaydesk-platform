@@ -1,67 +1,74 @@
-# SohayDesk
+# SohayDesk — Bangladesh edition
 
-**SohayDesk** is a centralized community collaboration, peer support, campus events, and merit-based skill platform built with **Next.js**, **Drizzle ORM**, and **PostgreSQL**.
+A campus and community collaboration platform for Bangladesh, built with Next.js, TypeScript, Tailwind CSS, Drizzle ORM, and PostgreSQL. It supports moderated posts, help requests, teams, tasks, community members, merit-based contributions, locally relevant public event discovery, and learning resources.
 
-*Help. Earn. Level Up.*
+## What changed
 
-## Features
+- Bangladesh district selection covers 8 divisions and 64 districts.
+- A searchable **selected** directory of 25 UGC-listed universities links to campus websites and the complete official university directories.
+- Five dated public university announcements link to their organizers, rather than inventing attendance, capacity, registrations, or partnerships.
+- Muktopaath and the National Skills Portal link directly to their providers.
+- Four real campus photographs are included with CC BY-SA 4.0 credits.
+- No demo accounts, automatic login, fabricated community activity, demo seed events, partners, certificates, or ranking data are created. Member-submitted information is not independently verified by default.
+- Matching now uses explainable keyword relevance (Bangla/English), literal CV skill mentions, and skill overlap; it does not generate invented AI confidence or competency scores.
+- Authentication, approval checks, application/CV privacy and configuration have been tightened. Credentials cannot be self-issued.
 
-- **Categorized Posts:** Forum discussions, Help Requests (paid & unpaid), and Achievement posts.
-- **No-Comment Moderation Flow:** Clean engagement with Upvote/Downvote reactions and view tracking, plus an Admin approval queue.
-- **Merit & Ranking System:** Freelance-style user profiles with points, ranks, leaderboards, and achievements.
-- **University Events & Skills Hub:** Discover and self-enroll in campus events and career-oriented certificate programs.
-- **Tasks, Teams & Applications:** Collaborate in teams, apply for tasks, and track application statuses.
-- **AI Match:** Smart matching to connect users with relevant help requests, tasks, and peers.
-- **Admin Panel:** Approve/edit posts, manage events, partners, and user scoring.
+See [DATA-SOURCES.md](DATA-SOURCES.md) for citations, limitations, and a reference update workflow. The Unslop UI refresh and the original app architecture are preserved.
 
-## Tech Stack
+## Local setup
 
-- **Framework:** Next.js (App Router, TypeScript)
-- **Database:** PostgreSQL
-- **ORM:** Drizzle ORM (`drizzle-kit`)
-- **Styling:** Tailwind CSS
+Requirements: Node.js 20.9+ (prefer current LTS), npm, and a PostgreSQL database.
 
-## Getting Started
+```bash
+npm ci
+cp .env.example .env
+openssl rand -hex 32
+```
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+In `.env`, set `DATABASE_URL` to a real **fresh dedicated database** and paste the generated value for `JWT_SECRET`. Never commit the populated environment file. Then:
 
-2. **Configure environment variables:**
-   Copy `.env.example` to `.env` (or `.env.local`) and fill in your database and auth credentials:
-   ```bash
-   cp .env.example .env
-   ```
+```bash
+npm run db:push
+npm run db:seed     # optional: skill taxonomy only, no members or activity
+npm run dev
+```
 
-3. **Push database schema:**
-   ```bash
-   npx drizzle-kit push
-   ```
+Visit http://localhost:3000. Register with your own email; there is no demo password or automatic account. To provision the first administrator, register the intended admin account and run on the trusted server:
 
-4. **Seed the database (optional):**
-   ```bash
-   npx tsx src/scripts/seed.ts
-   ```
+```bash
+npm run admin:promote -- your-registered-email@example.com --confirm
+```
 
-5. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+For production build, configure the database/secret before running:
 
-## Pre-Deployment Checklist
+```bash
+npm run typecheck
+npm run data:check
+npm run build
+npm start
+```
 
-- Replace any placeholder secrets in `.env` with strong values.
-- Review or disable demo-only auth endpoints (such as `/api/auth/demo-switch`) before deploying to production.
-- Configure media size/duration limits for production storage.
+## Existing deployments: important
 
-## Interface refresh
+The previously deployed database may contain the original seed's fictional accounts, posts, partners, events, certificates, rewards, applications, tasks, and notifications. This source-code update does not remotely modify or erase a database.
 
-The UI was refreshed using the [unslop](https://github.com/heydamir/unslop)
-workflow by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed
-under CC BY 4.0. See [UNSLOP-CHANGES.md](UNSLOP-CHANGES.md) for the scope
-and validation notes. The project still uses its original Next.js, Tailwind,
-Drizzle and PostgreSQL architecture.
+1. Back up the existing database before any migration.
+2. Prefer a clean, new database and import **only independently reviewed genuine records**.
+3. To assess a previous deployment, point `DATABASE_URL` at the intended database and run `npm run audit:legacy-data`. It reports possible matches to known old seed identifiers without modifying any row. A match requires human review; zero exact matches does not rule out edited/derived demo data.
+4. Review all dependent records and disable old demo accounts; rotate the auth secret and any compromised passwords. Do not blindly delete by name or email.
+5. Review the schema change carefully before running `npm run db:push` against a database containing actual user records.
 
-A lockfile is included; use `npm ci` for a repeatable dependency install.
+The health endpoint only checks database connectivity; it never seeds data.
+
+## Production work still recommended
+
+- Implement email confirmation, password reset, rate limiting, session revocation and verified student/organization review.
+- Introduce a documented moderator evidence workflow for external events, partner claims, task rewards and independently issued credentials.
+- Schedule public-source review and refresh. No official data-fetching API integration is claimed.
+- Add object storage with file validation, retention rules, CV consent/revocation testing, backups and monitoring.
+- Add integration tests against a dedicated PostgreSQL server and a staging deployment before production. No financial transaction or real payment processing is claimed.
+- Replace in-memory matching searches with indexes/vector search only when scale and validation justify it.
+
+## Interface refresh and attribution
+
+The earlier UI was refreshed using the [unslop](https://github.com/heydamir/unslop) workflow by Damir Sokolovsky, licensed under CC BY 4.0. See [UNSLOP-CHANGES.md](UNSLOP-CHANGES.md) for the previous refresh. Its limitations regarding demo data and auth describe the prior version; this Bangladesh edition addresses those parts.

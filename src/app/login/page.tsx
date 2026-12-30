@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SohayLogo } from "@/components/SohayLogo";
 import { useAuth } from "@/context/AuthContext";
-import { Lock, Mail, ArrowRight, ShieldCheck, GraduationCap, Briefcase, Store } from "lucide-react";
+import { Lock, Mail, ArrowRight } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { switchDemoRole, refreshUser } = useAuth();
+  const { refreshUser } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -41,11 +41,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleDemoClick = async (roleKey: string) => {
-    await switchDemoRole(roleKey);
-    router.push("/dashboard");
-  };
-
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
@@ -57,62 +52,6 @@ export default function LoginPage() {
           <p className="text-xs text-slate-500">
             Sign in to collaborate on real problems and earn merit recognition.
           </p>
-        </div>
-
-        {/* 1-Click Role Logins for Fast Reviewer Evaluation */}
-        <div className="bg-indigo-50/70 dark:bg-slate-900 rounded-xl border border-indigo-100 dark:border-slate-800 p-4 space-y-2.5">
-          <span className="text-xs font-semibold text-indigo-950 dark:text-indigo-300 block">
-            Demo accounts
-          </span>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <button
-              type="button"
-              onClick={() => handleDemoClick("student")}
-              className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-left transition flex items-center gap-2"
-            >
-              <GraduationCap className="w-4 h-4 text-emerald-600 shrink-0" />
-              <div className="truncate">
-                <strong className="block text-xs">BUET Student</strong>
-                <span className="text-xs text-slate-400">Team Nexus Lead</span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleDemoClick("admin")}
-              className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-left transition flex items-center gap-2"
-            >
-              <ShieldCheck className="w-4 h-4 text-amber-500 shrink-0" />
-              <div className="truncate">
-                <strong className="block text-xs">Administrator</strong>
-                <span className="text-xs text-slate-400">Moderator Access</span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleDemoClick("professional")}
-              className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-left transition flex items-center gap-2"
-            >
-              <Briefcase className="w-4 h-4 text-purple-600 shrink-0" />
-              <div className="truncate">
-                <strong className="block text-xs">Professional</strong>
-                <span className="text-xs text-slate-400">Dr. Sadia (AI Mentor)</span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleDemoClick("general_user")}
-              className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-left transition flex items-center gap-2"
-            >
-              <Store className="w-4 h-4 text-blue-600 shrink-0" />
-              <div className="truncate">
-                <strong className="block text-xs">Shop Owner</strong>
-                <span className="text-xs text-slate-400">Dhanmondi Grocer</span>
-              </div>
-            </button>
-          </div>
         </div>
 
         {/* Standard Email/Password Form */}
@@ -156,7 +95,6 @@ export default function LoginPage() {
                   className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                 />
               </div>
-              <p className="text-xs text-slate-400 mt-1">Default password for demo accounts: <strong>sohay123</strong></p>
             </div>
 
             <button
