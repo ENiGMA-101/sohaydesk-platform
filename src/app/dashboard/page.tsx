@@ -6,7 +6,7 @@ import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { PostCard } from "@/components/PostCard";
 import { useAuth } from "@/context/AuthContext";
 import {
-  Sparkles,
+  SearchCheck,
   HelpCircle,
   MessageSquare,
   Award,
@@ -56,62 +56,45 @@ export default function DashboardPage() {
 
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
-      <div className="space-y-5">
-        {/* Welcome Hero Banner */}
-        <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800 text-white rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-indigo-500/50 text-[10px] font-bold uppercase tracking-wider">
-                SohayDesk Hub
-              </span>
-              <span className="text-xs text-indigo-200">
-                {language === "bn" ? "বাংলাদেশ প্ল্যাটফর্ম" : "Bangladesh Community Ecosystem"}
-              </span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight">
-              {language === "bn"
-                ? `স্বাগতম, ${user?.fullName || "বন্ধু"}!`
-                : `Welcome back, ${user?.fullName || "Friend"}!`}
-            </h1>
-            <p className="text-xs text-indigo-100 max-w-xl">
-              Connect with students and professionals from BUET, DU, NSU, BRAC, SUST, and solve real community problems.
-            </p>
+      <div className="space-y-6">
+        <header className="flex flex-wrap items-start justify-between gap-4 py-2">
+          <div>
+            <h1 className="text-3xl font-medium text-slate-900 dark:text-white">{language === "bn" ? "কমিউনিটি ফিড" : "Community feed"}</h1>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{language === "bn" ? "সহায়তা, আলোচনা ও অর্জন দেখুন" : "Find help requests, discussions and achievements across campuses."}</p>
           </div>
-
-          <div className="flex items-center gap-2 bg-indigo-900/50 backdrop-blur-xs px-3.5 py-2 rounded-xl border border-indigo-500/30 text-xs">
+          <div className="flex items-center gap-4 border-l border-slate-200 dark:border-slate-800 pl-4">
             <div>
-              <div className="text-[10px] text-indigo-200 uppercase font-semibold">Your Rank</div>
-              <div className="font-bold text-emerald-300">{user?.rank || "Newbie"}</div>
+              <p className="text-xs text-slate-500">{language === "bn" ? "র‍্যাঙ্ক" : "Your rank"}</p>
+              <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{user?.rank || "Newbie"}</p>
             </div>
-            <div className="h-6 w-px bg-indigo-500/40 mx-1" />
             <div>
-              <div className="text-[10px] text-indigo-200 uppercase font-semibold">Merit Coins</div>
-              <div className="font-bold text-amber-300">{user?.meritCoins || 0}</div>
+              <p className="text-xs text-slate-500">Merit coins</p>
+              <p className="mt-1 text-lg font-medium tabular-nums text-indigo-700 dark:text-indigo-300">{user?.meritCoins || 0}</p>
             </div>
           </div>
-        </div>
+        </header>
 
         {/* Tab Controls & Search */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-2 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
           {/* Categories Tab Pill */}
           <div className="flex items-center gap-1 overflow-x-auto p-1 text-xs">
             <button
               onClick={() => setActiveTab("all")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-lg font-semibold transition whitespace-nowrap flex items-center gap-2 ${
                 activeTab === "all"
-                  ? "bg-indigo-600 text-white shadow-2xs"
+                  ? "bg-indigo-600 text-white "
                   : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>All Feed</span>
+              <span>All posts</span>
             </button>
 
             <button
               onClick={() => setActiveTab("help")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-lg font-semibold transition whitespace-nowrap flex items-center gap-2 ${
                 activeTab === "help"
-                  ? "bg-indigo-600 text-white shadow-2xs"
+                  ? "bg-indigo-600 text-white "
                   : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
@@ -121,9 +104,9 @@ export default function DashboardPage() {
 
             <button
               onClick={() => setActiveTab("forum")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-lg font-semibold transition whitespace-nowrap flex items-center gap-2 ${
                 activeTab === "forum"
-                  ? "bg-indigo-600 text-white shadow-2xs"
+                  ? "bg-indigo-600 text-white "
                   : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
@@ -133,9 +116,9 @@ export default function DashboardPage() {
 
             <button
               onClick={() => setActiveTab("achievement")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-lg font-semibold transition whitespace-nowrap flex items-center gap-2 ${
                 activeTab === "achievement"
-                  ? "bg-indigo-600 text-white shadow-2xs"
+                  ? "bg-indigo-600 text-white "
                   : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
@@ -151,8 +134,8 @@ export default function DashboardPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter feed by title or tag..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border-none text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
+              placeholder="Filter feed"
+              className="w-full pl-8 pr-3 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border-none text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
             />
           </form>
         </div>
@@ -162,9 +145,9 @@ export default function DashboardPage() {
           {loading ? (
             <div className="py-20 text-center text-xs text-slate-400">Loading community feed...</div>
           ) : posts.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400 space-y-2">
+            <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400 space-y-2">
               <p>No posts found matching this category filter or search query.</p>
-              <p className="text-[11px] text-slate-500">Be the first to create a help request or start a discussion!</p>
+              <p className="text-xs text-slate-500">Create a help request or start a discussion.</p>
             </div>
           ) : (
             posts.map((post) => (

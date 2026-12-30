@@ -32,8 +32,8 @@ export default function LeaderboardPage() {
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-6">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <Trophy className="w-5 h-5 text-amber-500" />
             National Contributor Leaderboard
           </h1>
@@ -43,23 +43,23 @@ export default function LeaderboardPage() {
         </div>
 
         {/* Tier Badges Overview */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4">
+          <span className="text-xs font-semibold text-slate-400 block mb-2">
             Merit Rank Thresholds (XP)
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
             {tiers.map((t, i) => (
-              <div key={i} className={`p-2.5 rounded-xl border text-center ${t.color}`}>
-                <strong className="block text-[11px]">{t.name}</strong>
-                <span className="text-[10px] opacity-80">{t.minXp}+ XP</span>
+              <div key={i} className={`p-2 rounded-lg border text-center ${t.color}`}>
+                <strong className="block text-xs">{t.name}</strong>
+                <span className="text-xs opacity-80">{t.minXp}+ XP</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Ranked Contributors Table */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
-          <div className="p-4 border-b border-slate-100 dark:border-slate-800 font-bold text-xs text-slate-900 dark:text-white">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <div className="p-4 border-b border-slate-100 dark:border-slate-800 font-semibold text-xs text-slate-900 dark:text-white">
             Top Community Contributors
           </div>
 
@@ -78,7 +78,7 @@ export default function LeaderboardPage() {
                   >
                     <div className="flex items-center gap-3">
                       {/* Rank Number or Medal */}
-                      <div className="w-7 text-center font-black text-sm">
+                      <div className="w-7 text-center font-semibold text-sm">
                         {isTop3 ? (
                           <Medal className={`w-5 h-5 mx-auto ${medalColors[index]}`} />
                         ) : (
@@ -97,11 +97,11 @@ export default function LeaderboardPage() {
                       <div>
                         <Link
                           href={`/profile/${user.id}`}
-                          className="font-bold text-slate-900 dark:text-white hover:text-indigo-600 transition text-sm"
+                          className="font-semibold text-slate-900 dark:text-white hover:text-indigo-600 transition text-sm"
                         >
                           {user.fullName}
                         </Link>
-                        <p className="text-[11px] text-slate-500 truncate max-w-xs">
+                        <p className="text-xs text-slate-500 truncate max-w-xs">
                           {user.university ? `${user.university.split(" ")[0]} • ` : ""}
                           {user.headline || "Community Problem Solver"}
                         </p>
@@ -110,22 +110,22 @@ export default function LeaderboardPage() {
 
                     <div className="flex items-center gap-4 sm:gap-6">
                       <div className="text-right hidden sm:block">
-                        <span className="text-[10px] text-slate-400 uppercase block">Rank Tier</span>
+                        <span className="text-xs text-slate-400 block">Rank Tier</span>
                         <strong className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
                           {user.rank}
                         </strong>
                       </div>
 
                       <div className="text-right">
-                        <span className="text-[10px] text-amber-500 uppercase block">Coins</span>
-                        <strong className="font-bold text-amber-600 flex items-center justify-end gap-1">
+                        <span className="text-xs text-amber-500 block">Coins</span>
+                        <strong className="font-semibold text-amber-600 flex items-center justify-end gap-1">
                           <Coins className="w-3.5 h-3.5" /> {user.meritCoins}
                         </strong>
                       </div>
 
                       <div className="text-right">
-                        <span className="text-[10px] text-indigo-500 uppercase block">Experience</span>
-                        <strong className="font-bold text-indigo-600 flex items-center justify-end gap-1">
+                        <span className="text-xs text-indigo-500 block">Experience</span>
+                        <strong className="font-semibold text-indigo-600 flex items-center justify-end gap-1">
                           <Flame className="w-3.5 h-3.5" /> {user.xp} XP
                         </strong>
                       </div>

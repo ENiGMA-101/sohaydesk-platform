@@ -124,18 +124,18 @@ export default function TeamDetailPage() {
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-6">
         {/* Team Banner Header */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <img
                 src={team.logoUrl || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=150"}
                 alt={team.name}
-                className="w-16 h-16 rounded-2xl object-cover border border-slate-200"
+                className="w-16 h-16 rounded-xl object-cover border border-slate-200"
               />
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-2xl font-black text-slate-900 dark:text-white">{team.name}</h1>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 font-bold text-xs flex items-center gap-1">
+                  <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{team.name}</h1>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 font-semibold text-xs flex items-center gap-1">
                     <Flame className="w-3.5 h-3.5" /> {team.reputationScore} Rep
                   </span>
                 </div>
@@ -152,7 +152,7 @@ export default function TeamDetailPage() {
             {isLeader && (
               <button
                 onClick={openInviteModal}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition"
+                className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs flex items-center gap-2 transition"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Invite New Member</span>
@@ -166,12 +166,12 @@ export default function TeamDetailPage() {
 
           {/* Collective Skills Tags */}
           {team.requiredSkills && team.requiredSkills.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-3 border-t border-slate-100 dark:border-slate-800">
-              <span className="text-[11px] font-bold text-slate-400 mr-1">Collective Stack:</span>
+            <div className="mt-4 flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <span className="text-xs font-semibold text-slate-400 mr-1">Collective Stack:</span>
               {team.requiredSkills.map((sk: string, i: number) => (
                 <span
                   key={i}
-                  className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-xs font-medium"
+                  className="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-xs font-medium"
                 >
                   {sk}
                 </span>
@@ -181,10 +181,10 @@ export default function TeamDetailPage() {
         </div>
 
         {/* Team Members List (Cross-University Roster) */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                 <UsersRound className="w-5 h-5 text-indigo-600" />
                 Multidisciplinary Member Roster ({teamData.members?.length || 0}/{team.maxMembers})
               </h2>
@@ -198,7 +198,7 @@ export default function TeamDetailPage() {
             {(teamData.members || []).map((m: any) => (
               <div
                 key={m.id}
-                className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-between gap-3 text-xs"
+                className="p-4 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-between gap-3 text-xs"
               >
                 <div className="flex items-center gap-3">
                   <Link href={`/profile/${m.userId}`}>
@@ -211,12 +211,12 @@ export default function TeamDetailPage() {
                   <div>
                     <Link
                       href={`/profile/${m.userId}`}
-                      className="font-bold text-slate-900 dark:text-white hover:text-indigo-600 transition"
+                      className="font-semibold text-slate-900 dark:text-white hover:text-indigo-600 transition"
                     >
                       {m.fullName}
                     </Link>
-                    <p className="text-indigo-600 font-semibold text-[11px]">{m.roleTitle}</p>
-                    <span className="text-slate-400 text-[10px]">
+                    <p className="text-indigo-600 font-semibold text-xs">{m.roleTitle}</p>
+                    <span className="text-slate-400 text-xs">
                       {m.university || "University Student"} • Rank: {m.rank}
                     </span>
                   </div>
@@ -224,7 +224,7 @@ export default function TeamDetailPage() {
 
                 <Link
                   href={`/profile/${m.userId}`}
-                  className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium text-[11px] hover:bg-slate-50 transition"
+                  className="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs hover:bg-slate-50 transition"
                 >
                   Inspect CV
                 </Link>
@@ -234,8 +234,8 @@ export default function TeamDetailPage() {
         </div>
 
         {/* Team Tasks & Project Record */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-3">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <CheckCircle className="w-5 h-5 text-emerald-600" />
             Team Projects & Work Records ({teamData.tasks?.length || 0})
           </h2>
@@ -245,13 +245,13 @@ export default function TeamDetailPage() {
               {teamData.tasks.map((tsk: any) => (
                 <div
                   key={tsk.id}
-                  className="p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 flex items-center justify-between text-xs"
+                  className="p-4 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 flex items-center justify-between text-xs"
                 >
                   <div>
                     <strong className="text-slate-900 dark:text-white">{tsk.title}</strong>
-                    <p className="text-slate-500 text-[11px] mt-0.5">{tsk.description}</p>
+                    <p className="text-slate-500 text-xs mt-0.5">{tsk.description}</p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 capitalize">
+                  <span className="px-2 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 capitalize">
                     {tsk.status.replace("_", " ")}
                   </span>
                 </div>
@@ -264,10 +264,10 @@ export default function TeamDetailPage() {
 
         {/* Invite Member Modal */}
         {isInviteOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
+            <div className="bg-white dark:bg-slate-900 rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 text-xs">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                   <UserPlus className="w-4 h-4 text-indigo-600" />
                   Invite Member to {team.name}
                 </h3>
@@ -277,7 +277,7 @@ export default function TeamDetailPage() {
               </div>
 
               {inviteMsg && (
-                <div className="mt-3 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 text-xs">
+                <div className="mt-3 p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 text-xs">
                   {inviteMsg}
                 </div>
               )}
@@ -290,7 +290,7 @@ export default function TeamDetailPage() {
                   <select
                     value={selectedUserId}
                     onChange={(e) => setSelectedUserId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                   >
                     {allUsers.map((u) => (
                       <option key={u.id} value={u.id}>
@@ -310,7 +310,7 @@ export default function TeamDetailPage() {
                     value={roleOffered}
                     onChange={(e) => setRoleOffered(e.target.value)}
                     placeholder="e.g. UI/UX Designer (DU), Backend Engineer (BUET)"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                   />
                 </div>
 
@@ -318,14 +318,14 @@ export default function TeamDetailPage() {
                   <button
                     type="button"
                     onClick={() => setIsInviteOpen(false)}
-                    className="px-3 py-1.5 rounded-xl text-slate-500 hover:bg-slate-100"
+                    className="px-3 py-1 rounded-lg text-slate-500 hover:bg-slate-100"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={inviteLoading}
-                    className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-1.5"
+                    className="px-4 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-2"
                   >
                     <Send className="w-3.5 h-3.5" />
                     {inviteLoading ? "Sending..." : "Dispatch Invitation"}

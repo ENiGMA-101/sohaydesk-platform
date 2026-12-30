@@ -30,8 +30,8 @@ export default function AchievementsPage() {
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-5">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <Award className="w-5 h-5 text-emerald-600" />
             Verified Community Achievements
           </h1>
@@ -44,7 +44,7 @@ export default function AchievementsPage() {
           {loading ? (
             <div className="py-20 text-center text-xs text-slate-400">Loading achievements...</div>
           ) : posts.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
+            <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
               No achievement posts available yet.
             </div>
           ) : (

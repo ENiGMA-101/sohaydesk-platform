@@ -62,7 +62,7 @@ export default function RegisterPage() {
       <div className="w-full max-w-lg space-y-6">
         <div className="text-center space-y-2">
           <SohayLogo size="lg" className="justify-center" showTagline={true} />
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white pt-2">
+          <h1 className="text-2xl font-semibold text-slate-900 dark:text-white pt-2">
             Join SohayDesk
           </h1>
           <p className="text-xs text-slate-500">
@@ -70,9 +70,9 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
           {error && (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs">
+            <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs">
               {error}
             </div>
           )}
@@ -80,47 +80,47 @@ export default function RegisterPage() {
           <form onSubmit={handleRegister} className="space-y-4 text-xs">
             {/* Account Category Selector */}
             <div>
-              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider text-[11px]">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5 text-xs">
                 Account Category
               </label>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setRole("university_student")}
-                  className={`p-3 rounded-xl border flex flex-col items-center gap-1 text-center transition ${
+                  className={`p-3 rounded-lg border flex flex-col items-center gap-1 text-center transition ${
                     role === "university_student"
                       ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 font-semibold"
                       : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
                   }`}
                 >
                   <GraduationCap className="w-4 h-4" />
-                  <span className="text-[11px]">Student</span>
+                  <span className="text-xs">Student</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setRole("professional")}
-                  className={`p-3 rounded-xl border flex flex-col items-center gap-1 text-center transition ${
+                  className={`p-3 rounded-lg border flex flex-col items-center gap-1 text-center transition ${
                     role === "professional"
                       ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 font-semibold"
                       : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
                   }`}
                 >
                   <Briefcase className="w-4 h-4" />
-                  <span className="text-[11px]">Professional</span>
+                  <span className="text-xs">Professional</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setRole("general_user")}
-                  className={`p-3 rounded-xl border flex flex-col items-center gap-1 text-center transition ${
+                  className={`p-3 rounded-lg border flex flex-col items-center gap-1 text-center transition ${
                     role === "general_user"
                       ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 font-semibold"
                       : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
                   }`}
                 >
                   <User className="w-4 h-4" />
-                  <span className="text-[11px]">General User</span>
+                  <span className="text-xs">General User</span>
                 </button>
               </div>
             </div>
@@ -135,7 +135,7 @@ export default function RegisterPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Tanvir Hasan"
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
               />
             </div>
 
@@ -150,7 +150,7 @@ export default function RegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@university.edu.bd"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                 />
               </div>
 
@@ -164,14 +164,14 @@ export default function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                 />
               </div>
             </div>
 
             {/* University Fields */}
             {role === "university_student" && (
-              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-3">
                 <div>
                   <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     University
@@ -237,14 +237,14 @@ export default function RegisterPage() {
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="e.g. Dhanmondi, Dhaka"
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center justify-center gap-2 shadow-xs transition disabled:opacity-50"
+              className="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center justify-center gap-2 transition disabled:opacity-50"
             >
               <span>{loading ? "Creating account..." : "Register & Join Community"}</span>
               <ArrowRight className="w-4 h-4" />

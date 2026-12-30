@@ -1,8 +1,74 @@
 @import "tailwindcss";
 
+/* A quiet paper-and-ink workspace. The original indigo brand is retained as a
+   restrained institutional accent; semantic states keep their own meanings. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --color-slate-50: #f8f8f7;
+  --color-slate-100: #efefed;
+  --color-slate-200: #dededb;
+  --color-slate-300: #c4c5c3;
+  --color-slate-400: #6e726c;
+  --color-slate-500: #686a67;
+  --color-slate-600: #51544f;
+  --color-slate-700: #3d403c;
+  --color-slate-800: #292b2a;
+  --color-slate-900: #1e201f;
+  --color-slate-950: #161817;
+
+  --color-indigo-50: #f0f2f6;
+  --color-indigo-100: #e2e7f0;
+  --color-indigo-200: #c3cee0;
+  --color-indigo-300: #aabbd8;
+  --color-indigo-400: #8c9fc5;
+  --color-indigo-500: #637da9;
+  --color-indigo-600: #465e89;
+  --color-indigo-700: #354b72;
+  --color-indigo-800: #283b5b;
+  --color-indigo-900: #1f2e49;
+  --color-indigo-950: #182337;
+}
+
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
   }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  button:not(:disabled), summary {
+    cursor: pointer;
+  }
+
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 3px;
+  }
+
+  svg.lucide {
+    stroke-width: 1.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Some legacy pages use muted light-theme text without dark variants. Keep
+   text readable in both modes without changing the semantic surface ramp. */
+@layer utilities {
+  .dark .text-slate-400, .dark .text-slate-500, .dark .text-slate-600 { color: #a4a8a1; }
+  .dark .text-indigo-600, .dark .text-indigo-700 { color: #b1c4e4; }
+  .dark .text-emerald-600, .dark .text-emerald-700 { color: #76d0a5; }
+  .dark .text-amber-600, .dark .text-amber-700 { color: #edbd74; }
+  .dark .placeholder-slate-400::placeholder { color: #a4a8a1; }
 }

@@ -55,3 +55,13 @@
 - Replace any placeholder secrets in `.env` with strong values.
 - Review or disable demo-only auth endpoints (such as `/api/auth/demo-switch`) before deploying to production.
 - Configure media size/duration limits for production storage.
+
+## Interface refresh
+
+The UI was refreshed using the [unslop](https://github.com/heydamir/unslop)
+workflow by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed
+under CC BY 4.0. See [UNSLOP-CHANGES.md](UNSLOP-CHANGES.md) for the scope
+and validation notes. The project still uses its original Next.js, Tailwind,
+Drizzle and PostgreSQL architecture.
+
+A lockfile is included; use `npm ci` for a repeatable dependency install.

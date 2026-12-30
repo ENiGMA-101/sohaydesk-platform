@@ -30,8 +30,8 @@ export default function MyApplicationsPage() {
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-5">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <FileText className="w-5 h-5 text-indigo-600" />
             My Project Applications
           </h1>
@@ -43,11 +43,11 @@ export default function MyApplicationsPage() {
         {loading ? (
           <div className="py-20 text-center text-xs text-slate-400">Loading your applications...</div>
         ) : applications.length === 0 ? (
-          <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400 space-y-3">
+          <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400 space-y-3">
             <p>You haven't submitted any work proposals yet.</p>
             <Link
               href="/help-requests"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold"
             >
               Explore Open Requests
             </Link>
@@ -61,7 +61,7 @@ export default function MyApplicationsPage() {
               return (
                 <div
                   key={app.id}
-                  className={`p-5 rounded-2xl border text-xs transition ${
+                  className={`p-5 rounded-xl border text-xs transition ${
                     isAccepted
                       ? "border-emerald-300 bg-emerald-50/30 dark:bg-emerald-950/20"
                       : isRejected
@@ -71,10 +71,10 @@ export default function MyApplicationsPage() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                      <span className="text-xs font-semibold text-slate-400 block mb-1">
                         Applied as {app.applicantType} • {new Date(app.createdAt).toLocaleDateString()}
                       </span>
-                      <h3 className="font-bold text-sm text-slate-900 dark:text-white">{app.postTitle}</h3>
+                      <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{app.postTitle}</h3>
                       <div className="flex items-center gap-3 mt-1.5 text-slate-500">
                         <span className="flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5 text-slate-400" /> {app.estimatedDuration}
@@ -86,7 +86,7 @@ export default function MyApplicationsPage() {
                     </div>
 
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold capitalize flex items-center gap-1.5 ${
+                      className={`px-3 py-1 rounded-full text-xs font-semibold capitalize flex items-center gap-2 ${
                         isAccepted
                           ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                           : isRejected
@@ -101,18 +101,18 @@ export default function MyApplicationsPage() {
                     </span>
                   </div>
 
-                  <p className="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+                  <p className="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800/40 p-3 rounded-lg border border-slate-100 dark:border-slate-800">
                     {app.proposal}
                   </p>
 
                   {isAccepted && (
                     <div className="mt-3 pt-3 border-t border-emerald-200 dark:border-emerald-800/50 flex items-center justify-between">
                       <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                        🎉 Proposal Accepted! Task has been initialized.
+                        Proposal accepted. Task created.
                       </span>
                       <Link
                         href="/tasks"
-                        className="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-semibold flex items-center gap-1"
+                        className="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold flex items-center gap-1"
                       >
                         Go to Tasks <ArrowRight className="w-3.5 h-3.5" />
                       </Link>

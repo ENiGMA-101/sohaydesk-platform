@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, HelpCircle, MessageSquare, Award, Sparkles, Send } from "lucide-react";
+import { X, HelpCircle, MessageSquare, Award, SearchCheck, Send } from "lucide-react";
 
 interface CreatePostModalProps {
   isOpen: boolean;
@@ -76,12 +76,12 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
+      <div className="bg-white dark:bg-slate-900 rounded-xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
         <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-indigo-600" />
+            <h2 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+              <SearchCheck className="w-5 h-5 text-indigo-600" />
               Create Community Post
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -111,14 +111,14 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Post Category Picker */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
               Post Category
             </label>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setCategory("help")}
-                className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 text-center transition ${
+                className={`p-3 rounded-lg border flex flex-col items-center gap-2 text-center transition ${
                   category === "help"
                     ? "border-indigo-600 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 font-semibold"
                     : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
@@ -131,7 +131,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
               <button
                 type="button"
                 onClick={() => setCategory("forum")}
-                className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 text-center transition ${
+                className={`p-3 rounded-lg border flex flex-col items-center gap-2 text-center transition ${
                   category === "forum"
                     ? "border-indigo-600 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 font-semibold"
                     : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
@@ -144,7 +144,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
               <button
                 type="button"
                 onClick={() => setCategory("achievement")}
-                className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 text-center transition ${
+                className={`p-3 rounded-lg border flex flex-col items-center gap-2 text-center transition ${
                   category === "achievement"
                     ? "border-indigo-600 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 font-semibold"
                     : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
@@ -173,7 +173,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
                   ? "e.g. How to prepare for remote global software roles from Bangladesh?"
                   : "e.g. Team won 1st Runner Up at National Hackathon 2026!"
               }
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
@@ -188,13 +188,13 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Provide complete details, context, expectations and background..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
           {/* Help Specific Fields */}
           {category === "help" && (
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 space-y-3 border border-slate-200 dark:border-slate-800">
+            <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 space-y-3 border border-slate-200 dark:border-slate-800">
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -280,7 +280,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
                 value={achievementProofUrl}
                 onChange={(e) => setAchievementProofUrl(e.target.value)}
                 placeholder="https://example.com/certificate.pdf"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm"
               />
             </div>
           )}
@@ -292,7 +292,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="e.g. Dhanmondi, Dhaka"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm"
             />
           </div>
 
@@ -300,14 +300,14 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              className="px-4 py-2 text-sm font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2 text-sm font-medium rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-2 shadow-sm transition disabled:opacity-50"
+              className="px-5 py-2 text-sm font-medium rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-2 transition disabled:opacity-50"
             >
               <Send className="w-4 h-4" />
               {loading ? "Submitting..." : "Submit for Moderation"}

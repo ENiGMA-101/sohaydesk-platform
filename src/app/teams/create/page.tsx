@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
-import { UserPlus, Sparkles, ArrowRight } from "lucide-react";
+import { UserPlus, SearchCheck, ArrowRight } from "lucide-react";
 
 export default function CreateTeamPage() {
   const router = useRouter();
@@ -52,9 +52,9 @@ export default function CreateTeamPage() {
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="max-w-2xl mx-auto space-y-5">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
           <div className="mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <UserPlus className="w-5 h-5 text-indigo-600" />
               Create Cross-University Team
             </h1>
@@ -64,7 +64,7 @@ export default function CreateTeamPage() {
           </div>
 
           {error && (
-            <div className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs">
+            <div className="mb-4 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs">
               {error}
             </div>
           )}
@@ -80,7 +80,7 @@ export default function CreateTeamPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Team Nexus, Dhaka CyberCrafters"
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
               />
             </div>
 
@@ -94,7 +94,7 @@ export default function CreateTeamPage() {
                 value={specialization}
                 onChange={(e) => setSpecialization(e.target.value)}
                 placeholder="e.g. Fullstack Web Platforms, Bangla NLP & AI, Robotics"
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
               />
             </div>
 
@@ -108,7 +108,7 @@ export default function CreateTeamPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe your team's mission, target project types, and member collaboration style..."
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
               />
             </div>
 
@@ -122,7 +122,7 @@ export default function CreateTeamPage() {
                   value={skillsInput}
                   onChange={(e) => setSkillsInput(e.target.value)}
                   placeholder="e.g. React, PostgreSQL, Figma"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                 />
               </div>
 
@@ -136,7 +136,7 @@ export default function CreateTeamPage() {
                   max={12}
                   value={maxMembers}
                   onChange={(e) => setMaxMembers(parseInt(e.target.value) || 6)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -144,7 +144,7 @@ export default function CreateTeamPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center justify-center gap-2 shadow-xs transition disabled:opacity-50"
+              className="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center justify-center gap-2 transition disabled:opacity-50"
             >
               <span>{loading ? "Creating team..." : "Establish Team as Leader"}</span>
               <ArrowRight className="w-4 h-4" />

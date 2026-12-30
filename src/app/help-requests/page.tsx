@@ -41,10 +41,10 @@ export default function HelpRequestsPage() {
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-5">
         {/* Header */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                 <HelpCircle className="w-5 h-5 text-indigo-600" />
                 Explore Community Help Requests
               </h1>
@@ -54,10 +54,10 @@ export default function HelpRequestsPage() {
             </div>
 
             {/* Paid / Volunteer Filter */}
-            <div className="flex items-center gap-1.5 text-xs">
+            <div className="flex items-center gap-2 text-xs">
               <button
                 onClick={() => setPaidFilter("all")}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition ${
+                className={`px-3 py-1 rounded-lg font-semibold transition ${
                   paidFilter === "all"
                     ? "bg-indigo-600 text-white"
                     : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
@@ -67,7 +67,7 @@ export default function HelpRequestsPage() {
               </button>
               <button
                 onClick={() => setPaidFilter("paid")}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition ${
+                className={`px-3 py-1 rounded-lg font-semibold transition ${
                   paidFilter === "paid"
                     ? "bg-emerald-600 text-white"
                     : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
@@ -77,7 +77,7 @@ export default function HelpRequestsPage() {
               </button>
               <button
                 onClick={() => setPaidFilter("unpaid")}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition ${
+                className={`px-3 py-1 rounded-lg font-semibold transition ${
                   paidFilter === "unpaid"
                     ? "bg-blue-600 text-white"
                     : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
@@ -98,11 +98,11 @@ export default function HelpRequestsPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && fetchHelpRequests()}
                 placeholder="Search by required skill (e.g. Next.js, Figma), location (e.g. Dhanmondi, Sylhet) or problem..."
-                className="w-full pl-9 pr-24 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-9 pr-24 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
               />
               <button
                 onClick={fetchHelpRequests}
-                className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 bg-indigo-600 text-white text-[11px] font-semibold rounded-lg hover:bg-indigo-700 transition"
+                className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 transition"
               >
                 Search
               </button>
@@ -115,7 +115,7 @@ export default function HelpRequestsPage() {
           {loading ? (
             <div className="py-20 text-center text-xs text-slate-400">Loading help requests...</div>
           ) : posts.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
+            <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
               No open help requests found matching your filter.
             </div>
           ) : (

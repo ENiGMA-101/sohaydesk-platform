@@ -4,9 +4,9 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 
 export const metadata: Metadata = {
-  title: "SohayDesk — Connect. Collaborate. Contribute.",
+  title: "SohayDesk — Campus collaboration",
   description:
-    "AI-Powered Community Collaboration, Cross-University Networking, Skill Development and Merit-Based Professional Platform for Bangladesh.",
+    "A workspace for university teams, community help requests, events and verified contributions in Bangladesh.",
   icons: {
     icon: "/favicon.ico",
   },

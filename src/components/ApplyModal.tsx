@@ -85,11 +85,11 @@ export function ApplyModal({ post, isOpen, onClose, onApplicationSuccess }: Appl
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
+      <div className="bg-white dark:bg-slate-900 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
               Apply for Project
             </h3>
             <p className="text-xs text-slate-500 truncate max-w-sm mt-0.5">{post.title}</p>
@@ -100,13 +100,13 @@ export function ApplyModal({ post, isOpen, onClose, onApplicationSuccess }: Appl
         </div>
 
         {error && (
-          <div className="mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs">
+          <div className="mt-3 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs">
             {error}
           </div>
         )}
 
         {success && (
-          <div className="mt-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+          <div className="mt-3 p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4" />
             {success}
           </div>
@@ -115,14 +115,14 @@ export function ApplyModal({ post, isOpen, onClose, onApplicationSuccess }: Appl
         <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-xs">
           {/* Application Type */}
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider text-[11px]">
+            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5 text-xs">
               Application Mode
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setApplicantType("individual")}
-                className={`p-3 rounded-xl border flex items-center justify-center gap-2 font-medium transition ${
+                className={`p-3 rounded-lg border flex items-center justify-center gap-2 font-medium transition ${
                   applicantType === "individual"
                     ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 font-semibold"
                     : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
@@ -135,7 +135,7 @@ export function ApplyModal({ post, isOpen, onClose, onApplicationSuccess }: Appl
               <button
                 type="button"
                 onClick={() => setApplicantType("team")}
-                className={`p-3 rounded-xl border flex items-center justify-center gap-2 font-medium transition ${
+                className={`p-3 rounded-lg border flex items-center justify-center gap-2 font-medium transition ${
                   applicantType === "team"
                     ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 font-semibold"
                     : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
@@ -149,7 +149,7 @@ export function ApplyModal({ post, isOpen, onClose, onApplicationSuccess }: Appl
 
           {/* Team Selector if team mode */}
           {applicantType === "team" && (
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Select Your Team (Team Leader Permission Required)
               </label>
@@ -184,7 +184,7 @@ export function ApplyModal({ post, isOpen, onClose, onApplicationSuccess }: Appl
               value={proposal}
               onChange={(e) => setProposal(e.target.value)}
               placeholder="Outline your proposed technical architecture, deliverables, team member roles, and execution plan..."
-              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
@@ -201,7 +201,7 @@ export function ApplyModal({ post, isOpen, onClose, onApplicationSuccess }: Appl
                   value={estimatedDuration}
                   onChange={(e) => setEstimatedDuration(e.target.value)}
                   placeholder="e.g. 10 Days"
-                  className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                  className="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -217,13 +217,13 @@ export function ApplyModal({ post, isOpen, onClose, onApplicationSuccess }: Appl
                   value={proposedPrice}
                   onChange={(e) => setProposedPrice(e.target.value)}
                   placeholder="e.g. BDT 14,000"
-                  className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
+                  className="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                 />
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
             <input
               type="checkbox"
               id="cvAuth"
@@ -231,7 +231,7 @@ export function ApplyModal({ post, isOpen, onClose, onApplicationSuccess }: Appl
               onChange={(e) => setCvAuthorized(e.target.checked)}
               className="rounded text-indigo-600 focus:ring-indigo-500"
             />
-            <label htmlFor="cvAuth" className="text-[11px] text-slate-600 dark:text-slate-300">
+            <label htmlFor="cvAuth" className="text-xs text-slate-600 dark:text-slate-300">
               Authorize post owner to inspect verified CV and educational credentials for this project.
             </label>
           </div>
@@ -240,14 +240,14 @@ export function ApplyModal({ post, isOpen, onClose, onApplicationSuccess }: Appl
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || (applicantType === "team" && myTeams.length === 0)}
-              className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-1.5 shadow-xs transition disabled:opacity-50"
+              className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-2 transition disabled:opacity-50"
             >
               <Send className="w-3.5 h-3.5" />
               {loading ? "Submitting..." : "Submit Application"}

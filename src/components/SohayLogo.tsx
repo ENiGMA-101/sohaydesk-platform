@@ -12,20 +12,20 @@ interface LogoProps {
 export function SohayLogo({ className = "", showTagline = false, size = "md" }: LogoProps) {
   const iconSizes = {
     sm: "w-7 h-7",
-    md: "w-9 h-9",
+    md: "w-8 h-8 sm:w-9 sm:h-9",
     lg: "w-12 h-12",
   };
 
   const textSizes = {
     sm: "text-lg",
-    md: "text-xl",
+    md: "text-base sm:text-xl",
     lg: "text-2xl",
   };
 
   return (
-    <Link href="/dashboard" className={`flex items-center gap-2.5 group select-none ${className}`}>
+    <Link href="/dashboard" className={`flex shrink-0 items-center gap-2 select-none ${className}`}>
       {/* Original SohayDesk Emblem: Interconnected diamond of assistance and collaborative hands */}
-      <div className={`relative flex items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-200 dark:shadow-none transition-transform group-hover:scale-105 ${iconSizes[size]}`}>
+      <div className={`relative flex items-center justify-center shrink-0 rounded-lg bg-indigo-600 text-white ${iconSizes[size]}`}>
         <svg
           viewBox="0 0 32 32"
           fill="none"
@@ -53,15 +53,15 @@ export function SohayLogo({ className = "", showTagline = false, size = "md" }: 
 
       <div className="flex flex-col leading-none">
         <div className="flex items-center gap-1">
-          <span className={`font-bold tracking-tight text-slate-900 dark:text-white ${textSizes[size]}`}>
-            Sohay<span className="text-indigo-600 dark:text-indigo-400">Desk</span>
+          <span className={`font-semibold text-slate-900 dark:text-white ${textSizes[size]}`}>
+            SohayDesk
           </span>
-          <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+          <span className="hidden sm:inline text-xs font-medium px-1 text-slate-500 dark:text-slate-400">
             BD
           </span>
         </div>
         {showTagline && (
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 tracking-wider">
+          <span className="hidden sm:block text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
             Connect. Collaborate. Contribute.
           </span>
         )}

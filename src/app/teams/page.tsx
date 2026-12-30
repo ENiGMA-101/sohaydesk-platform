@@ -33,9 +33,9 @@ export default function TeamsPage() {
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-5">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <UsersRound className="w-5 h-5 text-emerald-600" />
               Cross-University Innovation Teams
             </h1>
@@ -46,7 +46,7 @@ export default function TeamsPage() {
 
           <Link
             href="/teams/create"
-            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition"
+            className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs flex items-center gap-2 transition"
           >
             <UserPlus className="w-4 h-4" />
             <span>Create Team</span>
@@ -54,7 +54,7 @@ export default function TeamsPage() {
         </div>
 
         {/* Search Bar */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 shadow-xs">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3">
           <div className="relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
@@ -63,11 +63,11 @@ export default function TeamsPage() {
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && fetchTeams()}
               placeholder="Search by team name, specialization, or skills (e.g. Next.js, NLP, AgTech)..."
-              className="w-full pl-9 pr-24 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+              className="w-full pl-9 pr-24 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
             />
             <button
               onClick={fetchTeams}
-              className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 bg-indigo-600 text-white text-[11px] font-semibold rounded-lg hover:bg-indigo-700"
+              className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700"
             >
               Search
             </button>
@@ -78,7 +78,7 @@ export default function TeamsPage() {
         {loading ? (
           <div className="py-20 text-center text-xs text-slate-400">Loading cross-university teams...</div>
         ) : teams.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
+          <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
             No teams found matching your search.
           </div>
         ) : (
@@ -86,7 +86,7 @@ export default function TeamsPage() {
             {teams.map((team) => (
               <div
                 key={team.id}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition"
+                className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between hover:border-slate-300 transition"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-3">
@@ -94,22 +94,22 @@ export default function TeamsPage() {
                       <img
                         src={team.logoUrl || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=100"}
                         alt={team.name}
-                        className="w-12 h-12 rounded-xl object-cover border border-slate-200"
+                        className="w-12 h-12 rounded-lg object-cover border border-slate-200"
                       />
                       <div>
                         <Link
                           href={`/teams/${team.id}`}
-                          className="font-bold text-sm text-slate-900 dark:text-white hover:text-indigo-600 transition"
+                          className="font-semibold text-sm text-slate-900 dark:text-white hover:text-indigo-600 transition"
                         >
                           {team.name}
                         </Link>
-                        <p className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold truncate max-w-[200px]">
+                        <p className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold truncate max-w-[200px]">
                           {team.specialization}
                         </p>
                       </div>
                     </div>
 
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 font-bold text-[10px] flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 font-semibold text-xs flex items-center gap-1">
                       <Flame className="w-3 h-3" /> {team.reputationScore} Rep
                     </span>
                   </div>
@@ -120,14 +120,14 @@ export default function TeamsPage() {
 
                   {/* Members list */}
                   <div className="mb-3">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                    <span className="text-xs font-semibold text-slate-400 block mb-1">
                       Team Members ({team.members?.length || 1}/{team.maxMembers}):
                     </span>
                     <div className="flex flex-wrap gap-1">
                       {(team.members || []).map((m: any, i: number) => (
                         <span
                           key={i}
-                          className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px]"
+                          className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs"
                         >
                           {m.fullName} ({m.university?.split(" ")[0] || "Student"})
                         </span>
@@ -137,7 +137,7 @@ export default function TeamsPage() {
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                  <span className="text-slate-400 text-[11px]">Leader: {team.leaderName}</span>
+                  <span className="text-slate-400 text-xs">Leader: {team.leaderName}</span>
                   <Link
                     href={`/teams/${team.id}`}
                     className="px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-semibold text-xs hover:bg-indigo-100 transition flex items-center gap-1"

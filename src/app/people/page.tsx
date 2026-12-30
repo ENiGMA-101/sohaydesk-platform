@@ -50,9 +50,9 @@ export default function PeoplePage() {
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-5">
         {/* Header with Filters */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
           <div>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <Users className="w-5 h-5 text-indigo-600" />
               Discover Talent & Contributors
             </h1>
@@ -70,7 +70,7 @@ export default function PeoplePage() {
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && fetchPeople()}
                 placeholder="Search by name, skill, or role..."
-                className="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-8 pr-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
@@ -78,7 +78,7 @@ export default function PeoplePage() {
               <select
                 value={selectedUni}
                 onChange={(e) => setSelectedUni(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
               >
                 <option value="all">All Universities</option>
                 <option value="BUET">BUET</option>
@@ -94,7 +94,7 @@ export default function PeoplePage() {
               <select
                 value={selectedAvailability}
                 onChange={(e) => setSelectedAvailability(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
               >
                 <option value="all">Any Availability</option>
                 <option value="available_for_work">Available for Work</option>
@@ -110,7 +110,7 @@ export default function PeoplePage() {
         {loading ? (
           <div className="py-20 text-center text-xs text-slate-400">Discovering contributors...</div>
         ) : people.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
+          <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
             No talent profiles found matching your filter criteria.
           </div>
         ) : (
@@ -127,7 +127,7 @@ export default function PeoplePage() {
               return (
                 <div
                   key={person.id}
-                  className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition"
+                  className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between hover:border-slate-300 transition"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
@@ -140,21 +140,21 @@ export default function PeoplePage() {
                         <div>
                           <Link
                             href={`/profile/${person.id}`}
-                            className="font-bold text-sm text-slate-900 dark:text-white hover:text-indigo-600 transition"
+                            className="font-semibold text-sm text-slate-900 dark:text-white hover:text-indigo-600 transition"
                           >
                             {person.fullName}
                           </Link>
-                          <p className="text-[11px] text-slate-500 truncate max-w-[200px]">
+                          <p className="text-xs text-slate-500 truncate max-w-[200px]">
                             {person.headline || "Community Contributor"}
                           </p>
-                          <span className="text-[10px] text-slate-400">
+                          <span className="text-xs text-slate-400">
                             {person.university ? `${person.university.split(" ")[0]} • ` : ""}
                             {person.location}
                           </span>
                         </div>
                       </div>
 
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${avail.color}`}>
+                      <span className={`px-2 py-0.5 rounded text-xs font-semibold ${avail.color}`}>
                         {avail.label}
                       </span>
                     </div>
@@ -172,7 +172,7 @@ export default function PeoplePage() {
                         {person.skills.map((sk: any, i: number) => (
                           <span
                             key={i}
-                            className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-medium text-slate-700 dark:text-slate-300"
+                            className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300"
                           >
                             {sk.skillName}
                           </span>
@@ -182,7 +182,7 @@ export default function PeoplePage() {
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-3 text-[11px] font-semibold">
+                    <div className="flex items-center gap-3 text-xs font-semibold">
                       <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
                         <Coins className="w-3.5 h-3.5" />
                         {person.meritCoins}

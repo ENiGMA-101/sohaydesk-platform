@@ -50,9 +50,9 @@ export default function TasksDashboardPage() {
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-5">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <CheckSquare className="w-5 h-5 text-indigo-600" />
               Task Management & Work Lifecycle
             </h1>
@@ -61,10 +61,10 @@ export default function TasksDashboardPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="flex items-center gap-2 text-xs">
             <button
               onClick={() => setStatusFilter("all")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition ${
+              className={`px-3 py-1 rounded-lg font-semibold transition ${
                 statusFilter === "all"
                   ? "bg-indigo-600 text-white"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
@@ -74,7 +74,7 @@ export default function TasksDashboardPage() {
             </button>
             <button
               onClick={() => setStatusFilter("active")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition ${
+              className={`px-3 py-1 rounded-lg font-semibold transition ${
                 statusFilter === "active"
                   ? "bg-amber-600 text-white"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
@@ -84,7 +84,7 @@ export default function TasksDashboardPage() {
             </button>
             <button
               onClick={() => setStatusFilter("completed")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition ${
+              className={`px-3 py-1 rounded-lg font-semibold transition ${
                 statusFilter === "completed"
                   ? "bg-emerald-600 text-white"
                   : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
@@ -98,7 +98,7 @@ export default function TasksDashboardPage() {
         {loading ? (
           <div className="py-20 text-center text-xs text-slate-400">Loading tasks...</div>
         ) : filteredTasks.length === 0 ? (
-          <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
+          <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
             No tasks found in this category.
           </div>
         ) : (
@@ -116,25 +116,25 @@ export default function TasksDashboardPage() {
               return (
                 <div
                   key={t.id}
-                  className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs text-xs space-y-3 hover:border-slate-300 transition"
+                  className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 text-xs space-y-3 hover:border-slate-300 transition"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        <span className="text-xs font-semibold text-slate-400">
                           Mode: {t.assignedToType}
                         </span>
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badge.color}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${badge.color}`}>
                           {badge.label}
                         </span>
                       </div>
-                      <h3 className="font-bold text-sm text-slate-900 dark:text-white mt-1">
+                      <h3 className="font-semibold text-sm text-slate-900 dark:text-white mt-1">
                         {t.title}
                       </h3>
-                      <p className="text-slate-500 text-[11px] mt-0.5">{t.description}</p>
+                      <p className="text-slate-500 text-xs mt-0.5">{t.description}</p>
                     </div>
 
-                    <div className="flex items-center gap-2 text-[11px] font-bold">
+                    <div className="flex items-center gap-2 text-xs font-semibold">
                       <span className="flex items-center gap-1 text-amber-600">
                         <Coins className="w-3.5 h-3.5" /> +{t.meritCoinsRewarded} Coins
                       </span>
@@ -146,26 +146,26 @@ export default function TasksDashboardPage() {
 
                   {/* Work instructions or notes */}
                   {t.workInstructions && (
-                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-                      <strong className="text-slate-700 dark:text-slate-300 text-[11px] block mb-0.5">
+                    <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+                      <strong className="text-slate-700 dark:text-slate-300 text-xs block mb-0.5">
                         Instructions:
                       </strong>
-                      <p className="text-slate-600 dark:text-slate-400 text-[11px]">{t.workInstructions}</p>
+                      <p className="text-slate-600 dark:text-slate-400 text-xs">{t.workInstructions}</p>
                     </div>
                   )}
 
                   {t.submissionNotes && (
-                    <div className="p-3 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40">
-                      <strong className="text-purple-900 dark:text-purple-300 text-[11px] block mb-0.5">
+                    <div className="p-3 rounded-lg bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40">
+                      <strong className="text-purple-900 dark:text-purple-300 text-xs block mb-0.5">
                         Submission Deliverables:
                       </strong>
-                      <p className="text-slate-700 dark:text-slate-300 text-[11px]">{t.submissionNotes}</p>
+                      <p className="text-slate-700 dark:text-slate-300 text-xs">{t.submissionNotes}</p>
                       {t.submissionLinks && (
                         <a
                           href={t.submissionLinks}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-1 text-indigo-600 hover:underline inline-flex items-center gap-1 font-semibold text-[11px]"
+                          className="mt-1 text-indigo-600 hover:underline inline-flex items-center gap-1 font-semibold text-xs"
                         >
                           View Live Deliverable <ExternalLink className="w-3 h-3" />
                         </a>
@@ -174,7 +174,7 @@ export default function TasksDashboardPage() {
                   )}
 
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                    <span className="text-slate-400 text-[11px]">
+                    <span className="text-slate-400 text-xs">
                       {t.verifiedByOwnerAt
                         ? `Verified on ${new Date(t.verifiedByOwnerAt).toLocaleDateString()}`
                         : `Updated ${new Date(t.updatedAt).toLocaleDateString()}`}
@@ -182,7 +182,7 @@ export default function TasksDashboardPage() {
 
                     <Link
                       href={`/tasks/${t.id}`}
-                      className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-1 transition shadow-2xs"
+                      className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-1 transition"
                     >
                       <span>Manage Lifecycle</span>
                       <ArrowRight className="w-3.5 h-3.5" />
