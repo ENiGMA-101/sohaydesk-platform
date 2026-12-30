@@ -1,0 +1,89 @@
+import { NextResponse } from "next/server";
+import { db } from "@/db";
+import { users, userSkills } from "@/db/schema";
+import { desc } from "drizzle-orm";
+
+export async function GET(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const search = searchParams.get("q");
+    const university = searchParams.get("university");
+    const department = searchParams.get("department");
+    const availability = searchParams.get("availability");
+    const role = searchParams.get("role");
+
+    let allUsers = await db
+      .select({
+        id: users.id,
+        fullName: users.fullName,
+        email: users.email,
+        role: users.role,
+        avatarUrl: users.avatarUrl,
+        headline: users.headline,
+        bio: users.bio,
+        location: users.location,
+        university: users.university,
+        department: users.department,
+        batch: users.batch,
+        availability: users.availability,
+        meritCoins: users.meritCoins,
+        xp: users.xp,
+        rank: users.rank,
+        githubUrl: users.githubUrl,
+        linkedinUrl: users.linkedinUrl,
+        cvVisibility: users.cvVisibility,
+      })
+      .from(users)
+      .orderBy(desc(users.xp));
+
+    if (search && search.trim()) {
+      const term = search.toLowerCase();
+      allUsers = allUsers.filter(
+        (u) =>
+          u.fullName.toLowerCase().includes(term) ||
+          (u.headline && u.headline.toLowerCase().includes(term)) ||
+          (u.university && u.university.toLowerCase().includes(term)) ||
+          (u.department && u.department.toLowerCase().includes(term)) ||
+          (u.location && u.location.toLowerCase().includes(term))
+      );
+    }
+
+    if (university && university !== "all") {
+      allUsers = allUsers.filter((u) => u.university && u.university.toLowerCase().includes(university.toLowerCase()));
+    }
+
+    if (department && department !== "all") {
+      allUsers = allUsers.filter((u) => u.department && u.department.toLowerCase().includes(department.toLowerCase()));
+    }
+
+    if (availability && availability !== "all") {
+      allUsers = allUsers.filter((u) => u.availability === availability);
+    }
+
+    if (role && role !== "all") {
+      allUsers = allUsers.filter((u) => u.role === role);
+    }
+
+    // Attach skills to each user
+    const usersWithSkills = await Promise.all(
+      allUsers.map(async (u) => {
+        const skills = await db
+          .select({
+            skillName: userSkills.skillName,
+            proficiencyLevel: userSkills.proficiencyLevel,
+          })
+          .from(userSkills)
+          .where(desc(userSkills.createdAt));
+
+        return {
+          ...u,
+          skills: skills.slice(0, 5),
+        };
+      })
+    );
+
+    return NextResponse.json({ users: usersWithSkills });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
