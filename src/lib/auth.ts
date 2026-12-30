@@ -1,13 +1,14 @@
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
-import { db } from "@/db";
+import { db, ensureDatabase } from "@/db";
+import { ConfigurationError } from "@/db/errors";
 import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
-function jwtSecret(): string {
+export function jwtSecret(): string {
   const secret = process.env.JWT_SECRET;
   if (!secret || secret.length < 32 || secret.startsWith("replace-with-")) {
-    throw new Error("Configure JWT_SECRET with a strong random value of at least 32 characters.");
+    throw new ConfigurationError("auth_not_configured");
   }
   return secret;
 }
@@ -65,6 +66,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     const decoded = verifyToken(token);
     if (!decoded) return null;
 
+    await ensureDatabase();
     // Refresh fresh data from DB
     const found = await db.select().from(users).where(eq(users.id, decoded.id)).limit(1);
     if (!found[0]) return null;

@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { skillPrograms, certificates, users, notifications } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET(req: Request) {
   try {
+    await ensureDatabase();
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category");
 
@@ -27,8 +29,9 @@ export async function GET(req: Request) {
     }
 
     return NextResponse.json({ programs, myCertificates });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }
 

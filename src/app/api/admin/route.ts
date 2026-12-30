@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import {
   users,
   posts,
@@ -17,6 +18,7 @@ import { getCurrentUser, calculateRank } from "@/lib/auth";
 
 export async function GET() {
   try {
+    await ensureDatabase();
     const currentUser = await getCurrentUser();
     if (!currentUser || currentUser.role !== "admin") {
       return NextResponse.json({ error: "Administrator access required" }, { status: 403 });
@@ -56,13 +58,15 @@ export async function GET() {
       reports: allReports,
       auditLogs: allLogs,
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }
 
 export async function POST(req: Request) {
   try {
+    await ensureDatabase();
     const currentUser = await getCurrentUser();
     if (!currentUser || currentUser.role !== "admin") {
       return NextResponse.json({ error: "Administrator access required" }, { status: 403 });
@@ -136,7 +140,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ error: "Invalid admin action" }, { status: 400 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

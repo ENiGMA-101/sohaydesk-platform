@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { tasks, posts, users, teams, teamMembers } from "@/db/schema";
 import { eq, or, desc } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET(req: Request) {
   try {
+    await ensureDatabase();
     const currentUser = await getCurrentUser();
     if (!currentUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -63,7 +65,8 @@ export async function GET(req: Request) {
     });
 
     return NextResponse.json({ tasks: filteredTasks });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { posts, postVotes } from "@/db/schema";
 import { eq, and, sql } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
@@ -9,6 +10,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await ensureDatabase();
     const { id: postId } = await params;
     const currentUser = await getCurrentUser();
     if (!currentUser) {
@@ -80,7 +82,8 @@ export async function POST(
     }
 
     return NextResponse.json({ success: true, action: "switched", voteType });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

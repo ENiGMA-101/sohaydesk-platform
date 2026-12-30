@@ -1,8 +1,9 @@
-import { db } from "./index";
+import { db, ensureDatabase } from "./index";
 import { skills } from "./schema";
 
 /** Reference taxonomy only. No accounts, events, endorsements or activity. */
 export async function seedDatabase() {
+  await ensureDatabase();
   const taxonomy = [
     ["Next.js","Technical"],["React","Technical"],["Node.js","Technical"],["PostgreSQL","Technical"],
     ["Python","Technical"],["FastAPI","Technical"],["Tailwind CSS","Technical"],["UI/UX Design","Design"],

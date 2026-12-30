@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { notifications } from "@/db/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
   try {
+    await ensureDatabase();
     const currentUser = await getCurrentUser();
     if (!currentUser) {
       return NextResponse.json({ notifications: [], unreadCount: 0 });
@@ -20,13 +22,15 @@ export async function GET() {
     const unreadCount = notifs.filter((n) => !n.isRead).length;
 
     return NextResponse.json({ notifications: notifs, unreadCount });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }
 
 export async function PATCH(req: Request) {
   try {
+    await ensureDatabase();
     const currentUser = await getCurrentUser();
     if (!currentUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -53,7 +57,8 @@ export async function PATCH(req: Request) {
     }
 
     return NextResponse.json({ error: "No action specified" }, { status: 400 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

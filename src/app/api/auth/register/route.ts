@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { isBangladeshDistrict } from "@/data/bangladesh";
 import bcrypt from "bcryptjs";
-import { createToken, setSessionCookie } from "@/lib/auth";
+import { jwtSecret, createToken, setSessionCookie } from "@/lib/auth";
 
 export async function POST(req: Request) {
   try {
+    jwtSecret();
+    await ensureDatabase();
     const { email, password, fullName, role, university, department, batch, location } = await req.json();
 
     if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
@@ -65,7 +68,8 @@ export async function POST(req: Request) {
     await setSessionCookie(token);
 
     return NextResponse.json({ success: true, user: sessionUser });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

@@ -3,33 +3,18 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { useRecordList } from "@/hooks/useRecordList";
+import { RecordLoadError } from "@/components/RecordLoadError";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { FileText, Clock, DollarSign, CheckCircle2, XCircle, Clock4, ArrowRight } from "lucide-react";
 
 export default function MyApplicationsPage() {
-  const [applications, setApplications] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const fetchMyApplications = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/applications?my=true");
-      const data = await res.json();
-      setApplications(data.applications || []);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchMyApplications();
-  }, []);
+  const {records:applications,loading,error:dataError,refresh:fetchMyApplications}=useRecordList("/api/applications?my=true","applications");
 
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-5">
+        {dataError && <RecordLoadError message={dataError} retry={fetchMyApplications} showingPrevious={applications.length>0}/>}
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
           <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <FileText className="w-5 h-5 text-indigo-600" />
@@ -42,7 +27,7 @@ export default function MyApplicationsPage() {
 
         {loading ? (
           <div className="py-20 text-center text-xs text-slate-400">Loading your applications...</div>
-        ) : applications.length === 0 ? (
+        ) : dataError && applications.length === 0 ? null : applications.length === 0 ? (
           <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400 space-y-3">
             <p>You haven't submitted any work proposals yet.</p>
             <Link

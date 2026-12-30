@@ -3,31 +3,15 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { useRecordList } from "@/hooks/useRecordList";
+import { RecordLoadError } from "@/components/RecordLoadError";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { useAuth } from "@/context/AuthContext";
 import { Bell, CheckCheck, Coins, Award, Users, CheckCircle, FileText } from "lucide-react";
 
 export default function NotificationsPage() {
   const { refreshUser } = useAuth();
-  const [notifications, setNotifications] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const fetchNotifications = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/notifications");
-      const data = await res.json();
-      setNotifications(data.notifications || []);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchNotifications();
-  }, []);
+  const {records:notifications,loading,error:dataError,refresh:fetchNotifications}=useRecordList("/api/notifications","notifications");
 
   const handleMarkAllRead = async () => {
     try {
@@ -46,6 +30,7 @@ export default function NotificationsPage() {
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-5">
+        {dataError && <RecordLoadError message={dataError} retry={fetchNotifications} showingPrevious={notifications.length>0}/>}
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex items-center justify-between">
           <div>
             <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
@@ -68,7 +53,7 @@ export default function NotificationsPage() {
 
         {loading ? (
           <div className="py-20 text-center text-xs text-slate-400">Loading notifications...</div>
-        ) : notifications.length === 0 ? (
+        ) : dataError && notifications.length === 0 ? null : notifications.length === 0 ? (
           <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
             No notifications at this time.
           </div>

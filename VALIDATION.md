@@ -12,3 +12,12 @@ Checks run locally on the updated source:
 - Chromium browser smoke: home, campuses, events, skills hub, registration, login, dashboard and match page returned 200. Four campus photos loaded, university search and all 64 district selection options checked. No browser JS page errors observed. Home/campuses/registration/events at 390px had no horizontal overflow; eight checked desktop routes at 1440px had no horizontal overflow.
 
 Limitations: no production database, existing hosted records, real email confirmation, university identity integration, payment gateways or independent certificate-provider API were available to test. External data is a dated snapshot, not a live synchronization feed. These smoke tests are not a comprehensive penetration/security or regression test. Use a fresh production database or audit and migrate genuine records carefully.
+
+## Record-loading correction — follow-up validation
+
+- Production build without runtime database or JWT secrets: passed. TypeScript check passed. Bootstrap table/column consistency check passed.
+- Isolated PGlite PostgreSQL-compatible database: initial preparation created 21 empty tables. Concurrent first requests returned actual empty lists with HTTP 200. Repeated preparation preserved the same user and approved post IDs. Partial schema refused; its existing test row remained unchanged.
+- Actual API test: registration, admin role provisioning, login, approved forum post creation, category filter, record retrieval, and repeated preparation passed. Demo switching and self-issuance are still disabled.
+- Missing DB configuration: /api/health, posts, users and teams returned actionable HTTP 503 instead of an invented empty response. The public campus directory still loaded.
+- Chromium: a real database record loaded; a simulated transient API failure kept the last loaded result; Retry recovered from the actual API. Changing tabs loaded proper filtered results. Checked people, teams, events, forum, help requests, achievements, skills, leaderboard, tasks, applications and notifications routes. No browser JS errors or mobile dashboard horizontal overflow were observed.
+- The test users, posts, mock error response and database existed only in temporary isolated testing and are not shipped. No host/production database was accessed, changed, or validated. The precise cause of the reported hosted error is not confirmed.

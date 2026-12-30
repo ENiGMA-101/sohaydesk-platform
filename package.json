@@ -11,7 +11,9 @@
     "db:seed": "node --import tsx src/scripts/seed.ts",
     "audit:legacy-data": "node scripts/audit-legacy-data.mjs",
     "admin:promote": "node scripts/promote-admin.mjs",
-    "data:check": "node --import tsx scripts/check-reference-data.ts"
+    "data:check": "node --import tsx scripts/check-reference-data.ts",
+    "db:prepare": "node --import tsx src/scripts/prepare-db.ts",
+    "db:schema-check": "node --import tsx scripts/check-db-schema.ts"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",

@@ -25,10 +25,10 @@ cp .env.example .env
 openssl rand -hex 32
 ```
 
-In `.env`, set `DATABASE_URL` to a real **fresh dedicated database** and paste the generated value for `JWT_SECRET`. Never commit the populated environment file. Then:
+In `.env`, set `DATABASE_URL` to your intended PostgreSQL database (use a fresh dedicated database for a new deployment) and paste the generated value for `JWT_SECRET`. Never commit the populated environment file. Then:
 
 ```bash
-npm run db:push
+npm run db:prepare   # safe initial preparation; no fabricated records
 npm run db:seed     # optional: skill taxonomy only, no members or activity
 npm run dev
 ```
@@ -39,11 +39,12 @@ Visit http://localhost:3000. Register with your own email; there is no demo pass
 npm run admin:promote -- your-registered-email@example.com --confirm
 ```
 
-For production build, configure the database/secret before running:
+For production, configure the runtime database and secret before starting (building requires neither secret):
 
 ```bash
 npm run typecheck
 npm run data:check
+npm run db:schema-check
 npm run build
 npm start
 ```
@@ -58,7 +59,7 @@ The previously deployed database may contain the original seed's fictional accou
 4. Review all dependent records and disable old demo accounts; rotate the auth secret and any compromised passwords. Do not blindly delete by name or email.
 5. Review the schema change carefully before running `npm run db:push` against a database containing actual user records.
 
-The health endpoint only checks database connectivity; it never seeds data.
+The readiness endpoint also checks the expected database tables/columns. The first database request can create the 21 application tables **only if no SohayDesk tables exist**, atomically and without seeding community data. It does not change existing table definitions or records. A partial/incompatible schema is rejected rather than silently modified. Set `DATABASE_AUTO_INIT=false` if the runtime database user is read-only or migrations must be run separately, and use `npm run db:prepare` with an authorized role on the intended database. [DEPLOYMENT-FIX.md](DEPLOYMENT-FIX.md) describes connection and schema troubleshooting.
 
 ## Production work still recommended
 

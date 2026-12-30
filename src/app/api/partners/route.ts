@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { collaborationPartners } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
   try {
+    await ensureDatabase();
     const partners = await db
       .select()
       .from(collaborationPartners)
@@ -13,13 +15,15 @@ export async function GET() {
       .orderBy(desc(collaborationPartners.createdAt));
 
     return NextResponse.json({ partners });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }
 
 export async function POST(req: Request) {
   try {
+    await ensureDatabase();
     const currentUser = await getCurrentUser();
     if (!currentUser || currentUser.role !== "admin") {
       return NextResponse.json({ error: "Admin access required" }, { status: 403 });
@@ -45,7 +49,8 @@ export async function POST(req: Request) {
       .returning();
 
     return NextResponse.json({ success: true, partner: inserted[0] });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

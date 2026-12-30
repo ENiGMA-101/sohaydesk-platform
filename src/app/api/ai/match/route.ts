@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { posts, users, teams, userSkills } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
@@ -41,6 +42,7 @@ export async function POST(req: Request) {
       return NextResponse.json({success:true,extractedSkills:knownSkills.filter(s=>includesTerm(cvText,s)),method:"Literal skill mentions only; not independently verified."});
     }
     if(action==="semantic_search"){
+      await ensureDatabase();
       if(typeof query!=="string"||!query.trim()||query.length>1000) return NextResponse.json({error:"Enter a search query of 1–1,000 characters."},{status:400});
       const [allPosts,allTeams,allUsers,skills]=await Promise.all([
         db.select({id:posts.id,title:posts.title,description:posts.description,location:posts.location,requiredSkills:posts.requiredSkills}).from(posts).where(eq(posts.status,"approved")),
@@ -55,6 +57,7 @@ export async function POST(req: Request) {
       },method:"Bangla/English keyword relevance, not an AI confidence probability."});
     }
     if(action==="team_recommendation"){
+      await ensureDatabase();
       if(!Array.isArray(projectSkills)||!projectSkills.length) return NextResponse.json({error:"Enter the project skills you need."},{status:400});
       const requested=[...new Set(projectSkills.filter((s):s is string=>typeof s==="string").map(norm).filter(Boolean))].slice(0,30);
       if(!requested.length) return NextResponse.json({error:"Enter valid skills."},{status:400});
@@ -67,7 +70,8 @@ export async function POST(req: Request) {
       return NextResponse.json({success:true,recommendedMembers:members,method:"Matches against profile-listed skills of members available for teams."});
     }
     return NextResponse.json({error:"Invalid action"},{status:400});
-  } catch {
-    return NextResponse.json({error:"Matching service is unavailable."},{status:503});
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

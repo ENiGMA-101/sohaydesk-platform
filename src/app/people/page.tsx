@@ -6,6 +6,8 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { campuses } from "@/data/bangladesh";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { useRecordList } from "@/hooks/useRecordList";
+import { RecordLoadError } from "@/components/RecordLoadError";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import {
   Users,
@@ -21,37 +23,21 @@ import {
 } from "lucide-react";
 
 export default function PeoplePage() {
-  const [people, setPeople] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [selectedUni, setSelectedUni] = useState("all");
-  const [selectedAvailability, setSelectedAvailability] = useState("all");
-
-  const fetchPeople = async () => {
-    try {
-      setLoading(true);
-      let url = `/api/users?`;
-      if (search.trim()) url += `&q=${encodeURIComponent(search.trim())}`;
-      if (selectedUni !== "all") url += `&university=${encodeURIComponent(selectedUni)}`;
-      if (selectedAvailability !== "all") url += `&availability=${encodeURIComponent(selectedAvailability)}`;
-
-      const res = await fetch(url);
-      const data = await res.json();
-      setPeople(data.users || []);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchPeople();
-  }, [selectedUni, selectedAvailability]);
+  const [search,setSearch]=useState("");
+  const [appliedSearch,setAppliedSearch]=useState("");
+  const query=new URLSearchParams();
+  if (appliedSearch) query.set("q",appliedSearch);
+  const [selectedUni,setSelectedUni]=useState("all");
+  const [selectedAvailability,setSelectedAvailability]=useState("all");
+  if(selectedUni!=="all")query.set("university",selectedUni);
+  if(selectedAvailability!=="all")query.set("availability",selectedAvailability);
+  const {records:people,loading,error:dataError,refresh:fetchPeople}=useRecordList("/api/users"+(query.size?"?"+query:""),"users");
+  const submitSearch=()=>{const next=search.trim();if(next===appliedSearch) void fetchPeople();else setAppliedSearch(next);};
 
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-5">
+        {dataError && <RecordLoadError message={dataError} retry={fetchPeople} showingPrevious={people.length>0}/>}
         {/* Header with Filters */}
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
           <div>
@@ -71,7 +57,7 @@ export default function PeoplePage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && fetchPeople()}
+                onKeyDown={(e) => e.key === "Enter" && submitSearch()}
                 placeholder="Search by name, skill, or role..."
                 className="w-full pl-8 pr-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
               />
@@ -107,7 +93,7 @@ export default function PeoplePage() {
         {/* People Grid */}
         {loading ? (
           <div className="py-20 text-center text-xs text-slate-400">Discovering contributors...</div>
-        ) : people.length === 0 ? (
+        ) : dataError && people.length === 0 ? null : people.length === 0 ? (
           <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
             No talent profiles found matching your filter criteria.
           </div>

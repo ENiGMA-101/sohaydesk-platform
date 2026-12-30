@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { events, eventEnrollments, users } from "@/db/schema";
 import { eq, desc, and, sql } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET(req: Request) {
   try {
+    await ensureDatabase();
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category");
     const university = searchParams.get("university");
@@ -51,13 +53,15 @@ export async function GET(req: Request) {
     }));
 
     return NextResponse.json({ events: eventsWithStatus });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }
 
 export async function POST(req: Request) {
   try {
+    await ensureDatabase();
     const currentUser = await getCurrentUser();
     if (!currentUser) {
       return NextResponse.json({ error: "Please log in to enroll" }, { status: 401 });
@@ -104,7 +108,8 @@ export async function POST(req: Request) {
       success: true,
       message: `Enrolled successfully for "${event.title}"! We look forward to seeing you there.`,
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

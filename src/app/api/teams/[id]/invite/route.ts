@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { teams, teamMembers, teamInvitations, users, notifications } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
@@ -9,6 +10,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await ensureDatabase();
     const { id: teamId } = await params;
     const currentUser = await getCurrentUser();
     if (!currentUser) {
@@ -79,8 +81,9 @@ export async function POST(
     });
 
     return NextResponse.json({ success: true, invitation: insertedInvite[0] });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }
 
@@ -89,6 +92,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await ensureDatabase();
     const { id: teamId } = await params;
     const currentUser = await getCurrentUser();
     if (!currentUser) {
@@ -126,7 +130,8 @@ export async function PATCH(
       await db.update(teamInvitations).set({ status: "rejected" }).where(eq(teamInvitations.id, invitationId));
       return NextResponse.json({ success: true, message: "Invitation declined." });
     }
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

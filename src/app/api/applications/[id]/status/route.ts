@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { applications, posts, tasks, users, notifications, auditLogs, taskContributions } from "@/db/schema";
 import { eq, and, ne } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
@@ -9,6 +10,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await ensureDatabase();
     const { id: applicationId } = await params;
     const currentUser = await getCurrentUser();
     if (!currentUser) {
@@ -120,7 +122,8 @@ export async function PATCH(
       message: "Applicant accepted! Project task initialized successfully.",
       taskId: task.id,
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

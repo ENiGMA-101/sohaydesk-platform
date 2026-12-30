@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { teams, teamMembers, users } from "@/db/schema";
 import { eq, desc, ilike, or } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET(req: Request) {
   try {
+    await ensureDatabase();
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("q");
     const specialization = searchParams.get("specialization");
@@ -75,14 +77,16 @@ export async function GET(req: Request) {
       })
     );
 
-    return NextResponse.json({ teams: teamsWithMembers });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ teams: teamsWithMembers }, {headers:{"Cache-Control":"no-store"}});
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }
 
 export async function POST(req: Request) {
   try {
+    await ensureDatabase();
     const currentUser = await getCurrentUser();
     if (!currentUser) {
       return NextResponse.json({ error: "Unauthorized. Please log in." }, { status: 401 });
@@ -120,7 +124,8 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ success: true, team: newTeam });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

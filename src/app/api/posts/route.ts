@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { posts, users, auditLogs, notifications } from "@/db/schema";
 import { eq, desc, and, or, ilike, sql } from "drizzle-orm";
 import { isBangladeshDistrict } from "@/data/bangladesh";
@@ -7,6 +8,7 @@ import { getCurrentUser } from "@/lib/auth";
 
 export async function GET(req: Request) {
   try {
+    await ensureDatabase();
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category"); // help | forum | achievement | all
     const requestedStatus = searchParams.get("status") || "approved";
@@ -86,14 +88,16 @@ export async function GET(req: Request) {
       results = await query;
     }
 
-    return NextResponse.json({ posts: results });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ posts: results }, {headers:{"Cache-Control":"no-store"}});
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }
 
 export async function POST(req: Request) {
   try {
+    await ensureDatabase();
     const currentUser = await getCurrentUser();
     if (!currentUser) {
       return NextResponse.json({ error: "Unauthorized. Please log in." }, { status: 401 });
@@ -173,7 +177,8 @@ export async function POST(req: Request) {
           ? "Post submitted! It is currently in the Pending Approval queue for admin moderation."
           : "Post published successfully!",
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

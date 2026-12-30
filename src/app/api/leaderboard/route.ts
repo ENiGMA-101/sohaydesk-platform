@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { users, taskContributions } from "@/db/schema";
 import { desc } from "drizzle-orm";
 
 export async function GET() {
   try {
+    await ensureDatabase();
     const topUsers = await db
       .select({
         id: users.id,
@@ -32,7 +34,8 @@ export async function GET() {
         { name: "Newbie", minXp: 0, color: "text-slate-600 bg-slate-50 dark:bg-slate-900 border-slate-200" },
       ],
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

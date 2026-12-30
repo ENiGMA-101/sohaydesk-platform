@@ -3,36 +3,15 @@
 import React, { useState, useEffect } from "react";
 import { PublicEventCards } from "@/components/BangladeshDirectory";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { useRecordList } from "@/hooks/useRecordList";
+import { RecordLoadError } from "@/components/RecordLoadError";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { Calendar, MapPin, Users, ExternalLink, CheckCircle2, Clock } from "lucide-react";
 
 export default function EventsPage() {
-  const [events, setEvents] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [dataError,setDataError] = useState(false);
-  const [categoryFilter, setCategoryFilter] = useState("all");
-  const [enrollMsg, setEnrollMsg] = useState("");
-
-  const fetchEvents = async () => {
-    try {
-      setLoading(true);setDataError(false);
-      let url = `/api/events`;
-      if (categoryFilter !== "all") url += `?category=${categoryFilter}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!res.ok) throw new Error("Could not load platform records");
-      setEvents(data.events || []);
-    } catch (err) {
-      setDataError(true);
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchEvents();
-  }, [categoryFilter]);
+  const [categoryFilter,setCategoryFilter]=useState("all");
+  const [enrollMsg,setEnrollMsg]=useState("");
+  const {records:events,loading,error:dataError,refresh:fetchEvents}=useRecordList("/api/events"+(categoryFilter==="all"?"":"?category="+encodeURIComponent(categoryFilter)),"events");
 
   const handleEnroll = async (eventId: string) => {
     try {
@@ -106,7 +85,7 @@ export default function EventsPage() {
         </div>
 
         <PublicEventCards />
-        {dataError && <p role="status" className="p-3 rounded-lg border border-amber-200 text-amber-800 dark:text-amber-300 text-sm">Platform records could not be loaded. Please retry later.</p>}
+        {dataError && <RecordLoadError message={dataError} retry={fetchEvents} showingPrevious={events.length>0}/>}
         <h2 className="text-lg font-medium">Platform-hosted events</h2>
         {enrollMsg && (
           <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-2">
@@ -117,7 +96,7 @@ export default function EventsPage() {
 
         {loading ? (
           <div className="py-20 text-center text-xs text-slate-400">Loading university events...</div>
-        ) : events.length === 0 ? (
+        ) : dataError && events.length === 0 ? null : events.length === 0 ? (
           <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
             No platform-hosted events in this category yet.
           </div>

@@ -1,45 +1,27 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { PostCard } from "@/components/PostCard";
+import { useRecordList } from "@/hooks/useRecordList";
+import { RecordLoadError } from "@/components/RecordLoadError";
 import { HelpCircle, Filter, DollarSign, Users, MapPin, Search } from "lucide-react";
 
 export default function HelpRequestsPage() {
-  const [posts, setPosts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [paidFilter, setPaidFilter] = useState<"all" | "paid" | "unpaid">("all");
-  const [search, setSearch] = useState("");
-
-  const fetchHelpRequests = async () => {
-    try {
-      setLoading(true);
-      let url = `/api/posts?category=help&status=approved`;
-      if (paidFilter !== "all") {
-        url += `&paid_type=${paidFilter}`;
-      }
-      if (search.trim()) {
-        url += `&q=${encodeURIComponent(search.trim())}`;
-      }
-
-      const res = await fetch(url);
-      const data = await res.json();
-      setPosts(data.posts || []);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchHelpRequests();
-  }, [paidFilter]);
+  const [search,setSearch]=useState("");
+  const [appliedSearch,setAppliedSearch]=useState("");
+  const query = new URLSearchParams({category:"help",status:"approved"});
+  if (paidFilter !== "all") query.set("paid_type",paidFilter);
+  if (appliedSearch) query.set("q",appliedSearch);
+  const {records:posts,loading,error:dataError,refresh:fetchHelpRequests}=useRecordList("/api/posts?"+query,"posts");
+  const submitSearch=()=>{const next=search.trim(); if(next===appliedSearch) void fetchHelpRequests(); else setAppliedSearch(next);};
 
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-5">
+        {dataError && <RecordLoadError message={dataError} retry={fetchHelpRequests} showingPrevious={posts.length>0}/>}
         {/* Header */}
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -96,12 +78,12 @@ export default function HelpRequestsPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && fetchHelpRequests()}
+                onKeyDown={(e) => e.key === "Enter" && submitSearch()}
                 placeholder="Search by required skill (e.g. Next.js, Figma), location (e.g. Dhanmondi, Sylhet) or problem..."
                 className="w-full pl-9 pr-24 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
               />
               <button
-                onClick={fetchHelpRequests}
+                onClick={submitSearch}
                 className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 transition"
               >
                 Search
@@ -114,7 +96,7 @@ export default function HelpRequestsPage() {
         <div className="space-y-4">
           {loading ? (
             <div className="py-20 text-center text-xs text-slate-400">Loading help requests...</div>
-          ) : posts.length === 0 ? (
+          ) : dataError && posts.length === 0 ? null : posts.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
               No open help requests found matching your filter.
             </div>

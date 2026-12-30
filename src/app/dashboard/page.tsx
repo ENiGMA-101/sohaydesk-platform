@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { PostCard } from "@/components/PostCard";
+import { useRecordList } from "@/hooks/useRecordList";
+import { RecordLoadError } from "@/components/RecordLoadError";
 import { useAuth } from "@/context/AuthContext";
 import {
-  SearchCheck,
+  RefreshCw,
   HelpCircle,
   MessageSquare,
   Award,
@@ -20,47 +22,24 @@ import {
 export default function DashboardPage() {
   const { user, language } = useAuth();
   const [activeTab, setActiveTab] = useState<"all" | "help" | "forum" | "achievement">("all");
-  const [posts, setPosts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [dataError,setDataError] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-
-  const fetchPosts = async () => {
-    try {
-      setLoading(true);setDataError(false);
-      let url = `/api/posts?status=approved`;
-      if (activeTab !== "all") {
-        url += `&category=${activeTab}`;
-      }
-      if (searchQuery.trim()) {
-        url += `&q=${encodeURIComponent(searchQuery.trim())}`;
-      }
-
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!res.ok) throw new Error("Could not load platform records");
-      setPosts(data.posts || []);
-    } catch (err) {
-      setDataError(true);
-      console.error("Failed to load posts:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchPosts();
-  }, [activeTab]);
+  const [appliedSearch,setAppliedSearch] = useState("");
+  const query = new URLSearchParams({status:"approved"});
+  if (activeTab !== "all") query.set("category",activeTab);
+  if (appliedSearch) query.set("q",appliedSearch);
+  const { records:posts, loading, error:dataError, refresh:fetchPosts } = useRecordList("/api/posts?"+query,"posts");
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchPosts();
+    const next = searchQuery.trim();
+    if (next === appliedSearch) void fetchPosts();
+    else setAppliedSearch(next);
   };
 
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-6">
-        {dataError && <p role="status" className="p-3 rounded-lg border border-amber-200 text-amber-800 dark:text-amber-300 text-sm">Platform records could not be loaded. Please retry later.</p>}
+        {dataError && <RecordLoadError message={dataError} retry={fetchPosts} showingPrevious={posts.length>0}/>}
         <header className="flex flex-wrap items-start justify-between gap-4 py-2">
           <div>
             <h1 className="text-3xl font-medium text-slate-900 dark:text-white">{language === "bn" ? "কমিউনিটি ফিড" : "Community feed"}</h1>
@@ -131,6 +110,7 @@ export default function DashboardPage() {
             </button>
           </div>
 
+          <button type="button" onClick={fetchPosts} disabled={loading} className="inline-flex shrink-0 items-center justify-center gap-1.5 px-3 py-2 text-xs rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${loading?"animate-spin":""}`}/>Refresh</button>
           {/* Quick Filter Search Form */}
           <form onSubmit={handleSearchSubmit} className="relative sm:w-64 px-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -148,10 +128,10 @@ export default function DashboardPage() {
         <div className="space-y-4">
           {loading ? (
             <div className="py-20 text-center text-xs text-slate-400">Loading community feed...</div>
-          ) : posts.length === 0 ? (
+          ) : dataError && posts.length === 0 ? null : posts.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400 space-y-2">
-              <p>No posts found matching this category filter or search query.</p>
-              <p className="text-xs text-slate-500">Create a help request or start a discussion.</p>
+              <p>{appliedSearch || activeTab !== "all" ? "No posts match this filter." : "No approved community posts yet."}</p>
+              <p className="text-xs text-slate-500">Sign in to submit a help request or discussion. New posts appear after approval.</p>
             </div>
           ) : (
             posts.map((post) => (

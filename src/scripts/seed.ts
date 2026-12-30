@@ -1,14 +1,16 @@
-import "dotenv/config";
-import { seedDatabase } from "../db/seed";
+import { loadEnvConfig } from "@next/env";
+loadEnvConfig(process.cwd());
 
 async function main() {
+  const { seedDatabase } = await import("../db/seed");
+  const { pool } = await import("../db/index");
   try {
     await seedDatabase();
-    process.exit(0);
-  } catch (error) {
-    console.error("Seed failed:", error);
-    process.exit(1);
+  } catch {
+    console.error("Reference taxonomy initialization failed. Check npm run db:prepare.");
+    process.exitCode = 1;
+  } finally {
+    await pool.end();
   }
 }
-
-main();
+main().catch(() => {process.exitCode = 1;});

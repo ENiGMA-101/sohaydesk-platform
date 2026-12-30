@@ -5,36 +5,23 @@ import { Avatar } from "@/components/Avatar";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { useRecordList } from "@/hooks/useRecordList";
+import { RecordLoadError } from "@/components/RecordLoadError";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { UsersRound, UserPlus, Flame, Search, ArrowRight, ShieldCheck } from "lucide-react";
 
 export default function TeamsPage() {
-  const [teams, setTeams] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-
-  const fetchTeams = async () => {
-    try {
-      setLoading(true);
-      let url = `/api/teams`;
-      if (search.trim()) url += `?q=${encodeURIComponent(search.trim())}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      setTeams(data.teams || []);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchTeams();
-  }, []);
+  const [search,setSearch]=useState("");
+  const [appliedSearch,setAppliedSearch]=useState("");
+  const query=new URLSearchParams();
+  if (appliedSearch) query.set("q",appliedSearch);
+  const {records:teams,loading,error:dataError,refresh:fetchTeams}=useRecordList("/api/teams"+(query.size?"?"+query:""),"teams");
+  const submitSearch=()=>{const next=search.trim();if(next===appliedSearch) void fetchTeams();else setAppliedSearch(next);};
 
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-5">
+        {dataError && <RecordLoadError message={dataError} retry={fetchTeams} showingPrevious={teams.length>0}/>}
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
@@ -63,12 +50,12 @@ export default function TeamsPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && fetchTeams()}
+              onKeyDown={(e) => e.key === "Enter" && submitSearch()}
               placeholder="Search by team name, specialization, or skills (e.g. Next.js, NLP, AgTech)..."
               className="w-full pl-9 pr-24 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
             />
             <button
-              onClick={fetchTeams}
+              onClick={submitSearch}
               className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700"
             >
               Search
@@ -79,7 +66,7 @@ export default function TeamsPage() {
         {/* Team Cards Grid */}
         {loading ? (
           <div className="py-20 text-center text-xs text-slate-400">Loading cross-university teams...</div>
-        ) : teams.length === 0 ? (
+        ) : dataError && teams.length === 0 ? null : teams.length === 0 ? (
           <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
             No teams found matching your search.
           </div>

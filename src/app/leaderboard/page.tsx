@@ -5,6 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { RecordLoadError } from "@/components/RecordLoadError";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { Trophy, Coins, Flame, Medal, Award, ArrowUpRight } from "lucide-react";
 
@@ -12,16 +13,18 @@ export default function LeaderboardPage() {
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [tiers, setTiers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [dataError,setDataError]=useState("");
 
   const fetchLeaderboard = async () => {
     try {
-      setLoading(true);
-      const res = await fetch("/api/leaderboard");
+      setLoading(true);setDataError("");
+      const res = await fetch("/api/leaderboard",{cache:"no-store"});
       const data = await res.json();
+      if(!res.ok) throw new Error(data.error || "Leaderboard unavailable.");
       setLeaderboard(data.leaderboard || []);
       setTiers(data.tiers || []);
     } catch (err) {
-      console.error(err);
+      setDataError(err instanceof Error ? err.message : "Leaderboard unavailable.");
     } finally {
       setLoading(false);
     }
@@ -34,6 +37,7 @@ export default function LeaderboardPage() {
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-6">
+        {dataError && <RecordLoadError message={dataError} retry={fetchLeaderboard} showingPrevious={leaderboard.length>0}/>}
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
           <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <Trophy className="w-5 h-5 text-amber-500" />

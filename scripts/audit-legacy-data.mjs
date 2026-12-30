@@ -1,7 +1,9 @@
 // Read-only match against former demo seed fingerprints. A match is not proof of fabrication.
-import "dotenv/config";
+import nextEnv from "@next/env";
+nextEnv.loadEnvConfig(process.cwd());
+const databaseUrl=[process.env.DATABASE_URL,process.env.POSTGRES_URL,process.env.POSTGRES_URL_NON_POOLING].find(value=>value?.trim())?.trim();
 import pg from "pg";
-if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required.");
+if (!databaseUrl) throw new Error("DATABASE_URL required.");
 const groups = {
   "users": [
     "email",
@@ -82,7 +84,7 @@ const groups = {
     ]
   ]
 };
-const pool = new pg.Pool({connectionString:process.env.DATABASE_URL});
+const pool = new pg.Pool({connectionString:databaseUrl});
 let count = 0;
 try {
   for (const [table, [column, values]] of Object.entries(groups)) {

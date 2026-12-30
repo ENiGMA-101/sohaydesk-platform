@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { useRecordList } from "@/hooks/useRecordList";
+import { RecordLoadError } from "@/components/RecordLoadError";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -20,26 +22,8 @@ import {
 
 export default function TasksDashboardPage() {
   const { user } = useAuth();
-  const [tasks, setTasks] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "completed">("all");
-
-  const fetchTasks = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/tasks");
-      const data = await res.json();
-      setTasks(data.tasks || []);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchTasks();
-  }, []);
+  const [statusFilter,setStatusFilter]=useState<"all"|"active"|"completed">("all");
+  const {records:tasks,loading,error:dataError,refresh:fetchTasks}=useRecordList("/api/tasks","tasks");
 
   const filteredTasks = tasks.filter((t) => {
     if (statusFilter === "active") return t.status === "assigned" || t.status === "in_progress" || t.status === "submitted";
@@ -50,6 +34,7 @@ export default function TasksDashboardPage() {
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
       <div className="space-y-5">
+        {dataError && <RecordLoadError message={dataError} retry={fetchTasks} showingPrevious={tasks.length>0}/>}
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
@@ -97,7 +82,7 @@ export default function TasksDashboardPage() {
 
         {loading ? (
           <div className="py-20 text-center text-xs text-slate-400">Loading tasks...</div>
-        ) : filteredTasks.length === 0 ? (
+        ) : dataError && filteredTasks.length === 0 ? null : filteredTasks.length === 0 ? (
           <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
             No tasks found in this category.
           </div>

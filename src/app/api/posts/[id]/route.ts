@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
+import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { posts, users, applications, forumAnswers, auditLogs, notifications } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
@@ -9,6 +10,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await ensureDatabase();
     const { id } = await params;
 
     const result = await db
@@ -99,8 +101,9 @@ export async function GET(
       applications: canManage ? applicationsList : [],
       answers: answersList,
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }
 
@@ -109,6 +112,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await ensureDatabase();
     const { id } = await params;
     const currentUser = await getCurrentUser();
     if (!currentUser) {
@@ -182,8 +186,9 @@ export async function PATCH(
     }
 
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }
 
@@ -192,6 +197,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await ensureDatabase();
     const { id } = await params;
     const currentUser = await getCurrentUser();
     if (!currentUser) {
@@ -210,7 +216,8 @@ export async function DELETE(
 
     await db.delete(posts).where(eq(posts.id, id));
     return NextResponse.json({ success: true, message: "Post deleted" });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
+    return serviceErrorResponse(error);
   }
 }

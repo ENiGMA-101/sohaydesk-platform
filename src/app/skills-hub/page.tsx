@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { LearningResourceCards } from "@/components/BangladeshDirectory";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { RecordLoadError } from "@/components/RecordLoadError";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { GraduationCap, Award, CheckCircle, Trophy, ExternalLink, ShieldCheck } from "lucide-react";
 
@@ -11,19 +12,19 @@ export default function SkillsHubPage() {
   const [programs, setPrograms] = useState<any[]>([]);
   const [myCertificates, setMyCertificates] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [dataError,setDataError] = useState(false);
+  const [dataError,setDataError] = useState("");
   const [claimMsg, setClaimMsg] = useState("");
 
   const fetchData = async () => {
     try {
-      setLoading(true);setDataError(false);
-      const res = await fetch("/api/skills-hub");
+      setLoading(true);setDataError("");
+      const res = await fetch("/api/skills-hub",{cache:"no-store"});
       const data = await res.json();
-      if (!res.ok) throw new Error("Could not load platform records");
+      if (!res.ok) throw new Error(data.error || "Could not load platform records");
       setPrograms(data.programs || []);
       setMyCertificates(data.myCertificates || []);
     } catch (err) {
-      setDataError(true);
+      setDataError(err instanceof Error ? err.message : "Learning records unavailable.");
       console.error(err);
     } finally {
       setLoading(false);
@@ -48,7 +49,7 @@ export default function SkillsHubPage() {
         </div>
 
         <LearningResourceCards />
-        {dataError && <p role="status" className="p-3 rounded-lg border border-amber-200 text-amber-800 dark:text-amber-300 text-sm">Platform records could not be loaded. Please retry later.</p>}
+        {dataError && <RecordLoadError message={dataError} retry={fetchData} showingPrevious={programs.length>0}/>}
         {claimMsg && (
           <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -90,7 +91,7 @@ export default function SkillsHubPage() {
           <div className="py-20 text-center text-xs text-slate-400">Loading skill programs...</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <h2 className="col-span-full text-lg font-medium">Platform-listed programs</h2>{programs.length===0 && <p className="col-span-full text-sm text-slate-500">No platform-listed programs yet. Explore the official resources above.</p>}
+            <h2 className="col-span-full text-lg font-medium">Platform-listed programs</h2>{!dataError && programs.length===0 && <p className="col-span-full text-sm text-slate-500">No platform-listed programs yet. Explore the official resources above.</p>}
             {programs.map((prog) => {
               const hasClaimed = myCertificates.some((c) => c.programId === prog.id);
 
