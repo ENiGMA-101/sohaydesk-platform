@@ -5,6 +5,7 @@ import {Users,Calendar,GraduationCap,SearchCheck} from "lucide-react";
 import {Avatar} from "@/components/Avatar";
 import {useRecordList} from "@/hooks/useRecordList";
 import {RecordLoadError} from "@/components/RecordLoadError";
+import {uapUpdates} from "@/data/uap";
 import {upcomingPublicEvents} from "@/data/bangladesh";
 
 export function RightSidebarWidgets(){
@@ -24,6 +25,7 @@ export function RightSidebarWidgets(){
       <div className="flex justify-between gap-2 items-center mb-3"><h3 className="font-semibold">Open teams</h3><Link href="/teams" className="text-xs text-indigo-600">Discover</Link></div>
       {teamsState.error ? <RecordLoadError compact message="Team records unavailable." retry={teamsState.refresh}/> : teamsState.loading ? <p className="text-xs text-slate-500">Loading teams…</p> : teams.length?teams.map(t=><Link key={t.id} href={`/teams/${t.id}`} className="block border-t border-slate-200 dark:border-slate-800 py-2"><p className="font-medium">{t.name}</p><p className="text-xs text-slate-500">{t.specialization}</p></Link>):<p className="text-xs text-slate-500">No open teams to show yet.</p>}
     </section>
+    <section className={card}><div className="flex justify-between items-center gap-2 mb-3"><h3 className="font-semibold">UAP updates</h3><Link href="/campuses/uap" className="text-xs text-indigo-700 dark:text-indigo-300">View all</Link></div>{uapUpdates.slice(0,3).map(u=><a key={u.id} href={u.url} target="_blank" rel="noreferrer" className="block py-2 border-t border-slate-200 dark:border-slate-800 hover:underline"><p className="font-medium text-xs">{u.title}</p><p className="text-xs text-slate-500 mt-1">{u.dateLabel}</p></a>)}</section>
     <section className={card}>
       <div className="flex justify-between gap-2 items-center mb-3"><h3 className="font-semibold flex items-center gap-2"><Calendar className="w-4 h-4"/>Campus events</h3><Link href="/events" className="text-xs text-indigo-600">Explore</Link></div>
       {events.length?events.map(e=><a key={e.id} href={e.officialLink} target="_blank" rel="noreferrer" className="block border-t border-slate-200 dark:border-slate-800 py-2"><p className="font-medium text-xs">{e.title}</p><p className="text-xs text-slate-500 mt-1">{e.dateLabel} · Official listing</p></a>):<p className="text-xs text-slate-500">No upcoming public announcements in the current snapshot.</p>}

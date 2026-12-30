@@ -84,7 +84,7 @@ export default function TeamsPage() {
                       <div>
                         <Link
                           href={`/teams/${team.id}`}
-                          className="font-semibold text-sm text-slate-900 dark:text-white hover:text-indigo-600 transition"
+                          className="font-semibold text-sm text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-300 transition"
                         >
                           {team.name}
                         </Link>
@@ -125,7 +125,7 @@ export default function TeamsPage() {
                   <span className="text-slate-400 text-xs">Leader: {team.leaderName}</span>
                   <Link
                     href={`/teams/${team.id}`}
-                    className="px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-semibold text-xs hover:bg-indigo-100 transition flex items-center gap-1"
+                    className="px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-semibold text-xs hover:bg-indigo-100 dark:hover:bg-indigo-900 transition flex items-center gap-1"
                   >
                     View Team <ArrowRight className="w-3 h-3" />
                   </Link>

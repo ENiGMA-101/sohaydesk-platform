@@ -13,7 +13,8 @@
     "admin:promote": "node scripts/promote-admin.mjs",
     "data:check": "node --import tsx scripts/check-reference-data.ts",
     "db:prepare": "node --import tsx src/scripts/prepare-db.ts",
-    "db:schema-check": "node --import tsx scripts/check-db-schema.ts"
+    "db:schema-check": "node --import tsx scripts/check-db-schema.ts",
+    "test:uap": "node --import tsx scripts/check-uap-features.ts"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -26,7 +27,8 @@
     "next": "16.4.6",
     "pg": "8.20.0",
     "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react-dom": "19.2.6",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.17",

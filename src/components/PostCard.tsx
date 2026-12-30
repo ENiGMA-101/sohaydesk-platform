@@ -141,7 +141,7 @@ export function PostCard({ post, onPostUpdated }: PostCardProps) {
             <div className="flex items-center gap-2 flex-wrap">
               <Link
                 href={`/profile/${post.authorId}`}
-                className="font-semibold text-slate-900 dark:text-white text-sm hover:text-indigo-600 transition"
+                className="font-semibold text-slate-900 dark:text-white text-sm hover:text-indigo-600 dark:hover:text-indigo-300 transition"
               >
                 {post.authorName || "Community Member"}
               </Link>

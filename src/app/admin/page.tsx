@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useAuth } from "@/context/AuthContext";
@@ -132,6 +133,7 @@ export default function AdminDashboardPage() {
           </span>
         </div>
 
+        <Link href="/admin/event-sync" className="inline-block px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold">Review and sync external events</Link>
         {/* Overview Metric Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
           <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
@@ -168,7 +170,7 @@ export default function AdminDashboardPage() {
           <button
             onClick={() => setActiveSection("pending")}
             className={`px-4 py-2 rounded-lg transition ${
-              activeSection === "pending" ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100"
+              activeSection === "pending" ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             Pending Approvals ({data?.pendingPosts?.length || 0})
@@ -176,7 +178,7 @@ export default function AdminDashboardPage() {
           <button
             onClick={() => setActiveSection("users")}
             className={`px-4 py-2 rounded-lg transition ${
-              activeSection === "users" ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100"
+              activeSection === "users" ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             User Verification
@@ -184,7 +186,7 @@ export default function AdminDashboardPage() {
           <button
             onClick={() => setActiveSection("award")}
             className={`px-4 py-2 rounded-lg transition ${
-              activeSection === "award" ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100"
+              activeSection === "award" ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             Award Merit Coins & XP
@@ -192,7 +194,7 @@ export default function AdminDashboardPage() {
           <button
             onClick={() => setActiveSection("logs")}
             className={`px-4 py-2 rounded-lg transition ${
-              activeSection === "logs" ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100"
+              activeSection === "logs" ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             Audit Logs
@@ -234,13 +236,13 @@ export default function AdminDashboardPage() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleModeratePost(post.id, "changes_requested")}
-                        className="px-3 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold"
+                        className="px-3 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold"
                       >
                         Request Changes
                       </button>
                       <button
                         onClick={() => handleModeratePost(post.id, "rejected")}
-                        className="px-3 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold"
+                        className="px-3 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 font-semibold"
                       >
                         Reject
                       </button>

@@ -72,6 +72,7 @@ export function DashboardLayout({ children, rightSidebar }: DashboardLayoutProps
     { href: "/teams/create", label: language === "bn" ? "টিম তৈরি করুন" : "Create Team", icon: UserPlus },
     { href: "/my-applications", label: language === "bn" ? "আমার আবেদন" : "My Applications", icon: FileText },
     { href: "/tasks", label: language === "bn" ? "আমার টাস্ক" : "My Tasks", icon: CheckSquare },
+    { href: "/campuses/uap", label: language === "bn" ? "ইউএপি ক্যাম্পাস" : "UAP campus", icon: GraduationCap },
     { href: "/campuses", label: language === "bn" ? "বিশ্ববিদ্যালয় ডিরেক্টরি" : "Campus directory", icon: GraduationCap },
     { href: "/events", label: language === "bn" ? "বিশ্ববিদ্যালয় ইভেন্ট" : "University Events", icon: Calendar },
     { href: "/skills-hub", label: language === "bn" ? "দক্ষতা ও সার্টিফিকেট" : "Skill Programs", icon: GraduationCap },
@@ -247,7 +248,7 @@ export function DashboardLayout({ children, rightSidebar }: DashboardLayoutProps
           ) : (
             <Link
               href="/login"
-              className="px-2 sm:px-3 py-2 whitespace-nowrap rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200"
+              className="px-2 sm:px-3 py-2 whitespace-nowrap rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
             >
               Log in
             </Link>

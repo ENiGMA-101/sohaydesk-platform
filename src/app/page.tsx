@@ -1,5 +1,6 @@
 "use client";
 
+import { UapFeature } from "@/components/UapCampus";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CampusPhoto, PublicEventCards, LearningResourceCards } from "@/components/BangladeshDirectory";
@@ -55,20 +56,20 @@ export default function LandingPage() {
         <SohayLogo size="md" showTagline={true} />
 
         <div className="hidden xl:flex items-center gap-4 text-sm font-medium text-slate-600 dark:text-slate-300">
-          <Link href="/help-requests" className="hover:text-indigo-600 transition">
+          <Link href="/help-requests" className="hover:text-indigo-600 dark:hover:text-indigo-300 transition">
             Help Requests
           </Link>
-          <Link href="/teams" className="hover:text-indigo-600 transition">
+          <Link href="/teams" className="hover:text-indigo-600 dark:hover:text-indigo-300 transition">
             Cross-University Teams
           </Link>
-          <Link href="/people" className="hover:text-indigo-600 transition">
+          <Link href="/people" className="hover:text-indigo-600 dark:hover:text-indigo-300 transition">
             Talent Discovery
           </Link>
-          <Link href="/campuses" className="hover:text-indigo-600 transition">Campuses</Link>
-          <Link href="/events" className="hover:text-indigo-600 transition">
+          <Link href="/campuses" className="hover:text-indigo-600 dark:hover:text-indigo-300 transition">Campuses</Link>
+          <Link href="/events" className="hover:text-indigo-600 dark:hover:text-indigo-300 transition">
             Events
           </Link>
-          <Link href="/leaderboard" className="hover:text-indigo-600 transition">
+          <Link href="/leaderboard" className="hover:text-indigo-600 dark:hover:text-indigo-300 transition">
             Leaderboard
           </Link>
         </div>
@@ -287,7 +288,7 @@ export default function LandingPage() {
                 <span className="text-xs text-slate-400">By {post.authorName}</span>
                 <Link
                   href="/help-requests"
-                  className="px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-semibold text-xs hover:bg-indigo-100 transition"
+                  className="px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-semibold text-xs hover:bg-indigo-100 dark:hover:bg-indigo-900 transition"
                 >
                   View request
                 </Link>
@@ -370,6 +371,7 @@ export default function LandingPage() {
       <section className="py-16 max-w-7xl mx-auto px-4 sm:px-8"><PublicEventCards compact /></section>
       <section className="py-16 border-y border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-6">
+          <UapFeature />
           <div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-2xl font-medium">Explore Bangladesh's campuses</h2><p className="text-sm text-slate-500 mt-1">Real campus photographs and official university websites.</p></div><Link href="/campuses" className="text-sm text-indigo-600 dark:text-indigo-300">Campus directory →</Link></div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{campusPhotos.map(photo=><CampusPhoto key={photo.path} photo={photo} small/>)}</div>
           <LearningResourceCards />

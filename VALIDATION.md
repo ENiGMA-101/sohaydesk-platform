@@ -21,3 +21,12 @@ Limitations: no production database, existing hosted records, real email confirm
 - Missing DB configuration: /api/health, posts, users and teams returned actionable HTTP 503 instead of an invented empty response. The public campus directory still loaded.
 - Chromium: a real database record loaded; a simulated transient API failure kept the last loaded result; Retry recovered from the actual API. Changing tabs loaded proper filtered results. Checked people, teams, events, forum, help requests, achievements, skills, leaderboard, tasks, applications and notifications routes. No browser JS errors or mobile dashboard horizontal overflow were observed.
 - The test users, posts, mock error response and database existed only in temporary isolated testing and are not shipped. No host/production database was accessed, changed, or validated. The precise cause of the reported hosted error is not confirmed.
+
+## UAP edition — 30 December 2026
+- Production Next.js build and TypeScript check passed.
+- Full-source directory checks passed: 190 unique rows (173 universities, 13 affiliate colleges, 4 proposed). 10 linked UAP entries and 11 student-site links; local UAP image exists.
+- Image test validated WebP output dimensions <=256 px and <=60 KiB; malformed and oversized inputs rejected.
+- External event parser tests covered explicit year, ambiguous date, unsafe URL, non-BD location and deterministic dedup key.
+- Disposable PostgreSQL-compatible PGlite socket database: preparation twice completed without seeding; health endpoint 200. Authenticated cron with no keys reported not configured/disabled; unauthenticated cron/avatars returned 401, admin event endpoint returned 403. Test-only cache record was hidden when pending, visible when approved, hidden after rejection, then removed. No fixtures shipped.
+- Headless Chromium browser at desktop 1440 and mobile 390 widths: UAP search/filter, campus hub, recent updates, source photo, event page and dark navigation/link hover checked. Mobile page had no horizontal overflow. Browser checks covered representative pages rather than every legacy state.
+- Actual Supabase Storage credentials, live Supabase DB connection, SerpApi key and deployment environment were not provided. No live external provider run or end-to-end production upload was performed.

@@ -99,7 +99,7 @@ export default function LeaderboardPage() {
                       <div>
                         <Link
                           href={`/profile/${user.id}`}
-                          className="font-semibold text-slate-900 dark:text-white hover:text-indigo-600 transition text-sm"
+                          className="font-semibold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-300 transition text-sm"
                         >
                           {user.fullName}
                         </Link>
@@ -134,7 +134,7 @@ export default function LeaderboardPage() {
 
                       <Link
                         href={`/profile/${user.id}`}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                       >
                         <ArrowUpRight className="w-4 h-4" />
                       </Link>

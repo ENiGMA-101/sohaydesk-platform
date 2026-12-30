@@ -122,7 +122,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
                 className={`p-3 rounded-lg border flex flex-col items-center gap-2 text-center transition ${
                   category === "help"
                     ? "border-indigo-600 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 font-semibold"
-                    : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
+                    : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
                 }`}
               >
                 <HelpCircle className="w-5 h-5" />
@@ -135,7 +135,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
                 className={`p-3 rounded-lg border flex flex-col items-center gap-2 text-center transition ${
                   category === "forum"
                     ? "border-indigo-600 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 font-semibold"
-                    : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
+                    : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
                 }`}
               >
                 <MessageSquare className="w-5 h-5" />
@@ -148,7 +148,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
                 className={`p-3 rounded-lg border flex flex-col items-center gap-2 text-center transition ${
                   category === "achievement"
                     ? "border-indigo-600 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 font-semibold"
-                    : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50"
+                    : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
                 }`}
               >
                 <Award className="w-5 h-5" />

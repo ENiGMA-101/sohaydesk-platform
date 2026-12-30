@@ -72,3 +72,16 @@
   .dark .text-amber-600, .dark .text-amber-700 { color: #edbd74; }
   .dark .placeholder-slate-400::placeholder { color: #a4a8a1; }
 }
+
+/* Keep interactive foreground/background pairs together. Hover doesn't hide
+   labels, resize cards, or reserve space only when a pointer is present. */
+@layer utilities {
+  .dark :is(a,button)[class~="hover:bg-slate-100"]:hover,
+  .dark :is(a,button)[class~="hover:bg-slate-50"]:hover { background-color: var(--color-slate-800); color: #eef0ed; }
+  .dark :is(a,button)[class~="hover:bg-slate-200"]:hover { background-color: var(--color-slate-700); color: #f6f7f5; }
+  .dark :is(a,button)[class~="hover:bg-indigo-100"]:hover { background-color: var(--color-indigo-900); color: #e2e7f0; }
+  .dark :is(a,button)[class~="hover:bg-rose-50"]:hover { background-color: #3b1823; color: #fecdd3; }
+  .dark :is(a,button)[class~="hover:bg-amber-50"]:hover { background-color: #3b2815; color: #fde3ac; }
+  .dark :is(a,button)[class~="hover:text-indigo-600"]:hover,
+  .dark :is(a,button)[class~="hover:text-indigo-700"]:hover { color: #c3d2ed; }
+}

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import {ExternalEventCards} from "@/components/ExternalEventCards";
+import { UapUpdates } from "@/components/UapCampus";
 import { PublicEventCards } from "@/components/BangladeshDirectory";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { useRecordList } from "@/hooks/useRecordList";
@@ -84,7 +86,9 @@ export default function EventsPage() {
           </div>
         </div>
 
+        <UapUpdates compact eventsOnly />
         <PublicEventCards />
+        <ExternalEventCards />
         {dataError && <RecordLoadError message={dataError} retry={fetchEvents} showingPrevious={events.length>0}/>}
         <h2 className="text-lg font-medium">Platform-hosted events</h2>
         {enrollMsg && (
@@ -156,7 +160,7 @@ export default function EventsPage() {
                         href={ev.officialLink}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-3 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 font-medium inline-flex items-center gap-1"
+                        className="px-3 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium inline-flex items-center gap-1"
                       >
                         Official Site <ExternalLink className="w-3 h-3" />
                       </a>

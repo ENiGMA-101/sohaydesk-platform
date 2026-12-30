@@ -25,34 +25,12 @@ export function isBangladeshDistrict(value: unknown): value is string {
   return typeof value === "string" && districtLocations.includes(value);
 }
 
-type Campus = { name: string; shortName: string; kind: "Public" | "Private"; url: string };
-export const campuses: Campus[] = [
-  {name:"University of Dhaka",shortName:"DU",kind:"Public",url:"https://www.du.ac.bd"},
-  {name:"Bangladesh University of Engineering and Technology",shortName:"BUET",kind:"Public",url:"https://www.buet.ac.bd"},
-  {name:"University of Rajshahi",shortName:"RU",kind:"Public",url:"https://www.ru.ac.bd"},
-  {name:"University of Chittagong",shortName:"CU",kind:"Public",url:"https://www.cu.ac.bd"},
-  {name:"Bangladesh Agricultural University",shortName:"BAU",kind:"Public",url:"https://www.bau.edu.bd"},
-  {name:"Jahangirnagar University",shortName:"JU",kind:"Public",url:"https://www.juniv.edu"},
-  {name:"Shahjalal University of Science and Technology",shortName:"SUST",kind:"Public",url:"https://www.sust.edu"},
-  {name:"Khulna University",shortName:"KU",kind:"Public",url:"https://www.ku.ac.bd"},
-  {name:"Chittagong University of Engineering and Technology",shortName:"CUET",kind:"Public",url:"https://www.cuet.ac.bd"},
-  {name:"Rajshahi University of Engineering and Technology",shortName:"RUET",kind:"Public",url:"https://www.ruet.ac.bd"},
-  {name:"Khulna University of Engineering and Technology",shortName:"KUET",kind:"Public",url:"https://www.kuet.ac.bd"},
-  {name:"Sylhet Agricultural University",shortName:"SAU",kind:"Public",url:"https://www.sau.ac.bd"},
-  {name:"University of Barishal",shortName:"BU",kind:"Public",url:"https://www.bu.ac.bd"},
-  {name:"Begum Rokeya University, Rangpur",shortName:"BRUR",kind:"Public",url:"https://www.brur.ac.bd"},
-  {name:"Hajee Mohammad Danesh Science and Technology University",shortName:"HSTU",kind:"Public",url:"https://www.hstu.ac.bd"},
-  {name:"Noakhali Science and Technology University",shortName:"NSTU",kind:"Public",url:"https://www.nstu.edu.bd"},
-  {name:"Jagannath University",shortName:"JnU",kind:"Public",url:"https://www.jnu.ac.bd"},
-  {name:"North South University",shortName:"NSU",kind:"Private",url:"https://www.northsouth.edu"},
-  {name:"BRAC University",shortName:"BRACU",kind:"Private",url:"https://www.bracu.ac.bd"},
-  {name:"Independent University, Bangladesh",shortName:"IUB",kind:"Private",url:"https://www.iub.edu.bd"},
-  {name:"American International University-Bangladesh",shortName:"AIUB",kind:"Private",url:"https://www.aiub.ac.bd"},
-  {name:"Ahsanullah University of Science and Technology",shortName:"AUST",kind:"Private",url:"https://www.aust.edu"},
-  {name:"East West University",shortName:"EWU",kind:"Private",url:"https://www.ewubd.edu"},
-  {name:"International Islamic University Chittagong",shortName:"IIUC",kind:"Private",url:"https://www.iiuc.ac.bd"},
-  {name:"Asian University of Bangladesh",shortName:"AUB",kind:"Private",url:"https://www.aub.edu.bd"},
-];
+export type CampusKind = "Public" | "Private" | "International" | "Affiliate" | "Proposed";
+export type Campus = { name:string; shortName:string; kind:CampusKind; location:string; division:string; category:string; year?:string; wikiUrl:string; url?:string };
+import universityRows from "./universities.json";
+export const universityListSource = "https://en.wikipedia.org/wiki/List_of_universities_in_Bangladesh";
+export const universityDirectory = universityRows as Campus[];
+export const campuses = universityDirectory.filter(c => c.kind !== "Affiliate" && c.kind !== "Proposed");
 
 export const campusPhotos = [
   {path:"/images/bangladesh/curzon-hall.jpg",title:"Curzon Hall, University of Dhaka",author:"Aashaa",source:"https://commons.wikimedia.org/wiki/File:Curzon_Hall,_University_of_Dhaka_2023_aerial_view.jpg"},

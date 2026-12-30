@@ -199,7 +199,7 @@ export function ApplicantReviewModal({
                       <button
                         onClick={() => handleAction(app.id, "reject")}
                         disabled={actionLoading === app.id}
-                        className="px-3 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 font-medium transition"
+                        className="px-3 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition"
                       >
                         Decline
                       </button>

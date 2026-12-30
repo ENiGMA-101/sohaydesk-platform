@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import { UapFeature } from "@/components/UapCampus";
 import { ExternalLink, Calendar, MapPin, GraduationCap } from "lucide-react";
-import { campusPhotos, campuses, photoLicense, upcomingPublicEvents, learningResources, sources, districtsByDivision } from "@/data/bangladesh";
+import { campusPhotos, universityDirectory, universityListSource, photoLicense, upcomingPublicEvents, learningResources, sources, districtsByDivision } from "@/data/bangladesh";
 
 export function DistrictSelect({value,onChange,online=false,className,required=true}: {value:string;onChange:(v:string)=>void;online?:boolean;className?:string;required?:boolean}) {
   return <select value={value} onChange={e=>onChange(e.target.value)} required={required} className={className || "w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"}>
@@ -12,7 +13,7 @@ export function DistrictSelect({value,onChange,online=false,className,required=t
     {districtsByDivision.map(group => <optgroup key={group.division} label={group.division}>{group.districts.map(d=><option key={d} value={`${d}, Bangladesh`}>{d}</option>)}</optgroup>)}
   </select>;
 }
-export function CampusPhoto({photo,small=false}: {photo:typeof campusPhotos[number];small?:boolean}) {
+export function CampusPhoto({photo,small=false}: {photo:{path:string;title:string;author:string;source:string};small?:boolean}) {
   return <figure className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
     <div className={`relative ${small?"h-32":"h-48 sm:h-56"}`}>
       <Image src={photo.path} alt={photo.title} fill className="object-cover" sizes={small?"320px":"(max-width: 640px) 100vw, 50vw"} />
@@ -54,14 +55,19 @@ export function LearningResourceCards(){
   </div>;
 }
 export function CampusDirectory(){
-  const [q,setQ]=useState(""); const [kind,setKind]=useState("all");
-  const rows=campuses.filter(c=>(kind==="all"||c.kind===kind)&&[c.name,c.shortName].some(x=>x.toLowerCase().includes(q.toLowerCase())));
-  return <div className="space-y-6"><div><h1 className="text-3xl font-medium">Bangladesh campus directory</h1><p className="text-sm text-slate-500 mt-2">A selected directory of universities listed by Bangladesh UGC. Independent institutions, not claimed as SohayDesk partners.</p></div>
+  const [q,setQ]=useState(""); const [kind,setKind]=useState("all"); const [division,setDivision]=useState("all"); const [page,setPage]=useState(1);
+  const normalize=(s:string)=>s.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9\p{L}]+/gu," ").trim();
+  const rows=universityDirectory.filter(c=>(kind==="all"||c.kind===kind)&&(division==="all"||c.division===division)&&[c.name,c.shortName,c.location,c.category].some(x=>normalize(x).includes(normalize(q))));
+  const divisions=Array.from(new Set(universityDirectory.map(c=>c.division).filter(Boolean))).sort();
+  const pageSize=24; const pages=Math.max(1,Math.ceil(rows.length/pageSize)); const current=Math.min(page,pages);
+  return <div className="space-y-6"><div><h1 className="text-3xl font-medium">Bangladesh university directory</h1><p className="text-sm text-slate-500 mt-2">173 listed universities, 13 affiliated colleges and 4 proposed institutions from the supplied Wikipedia list. Check UGC for current approval and admission eligibility.</p></div>
+    <UapFeature />
+    <div className="flex flex-wrap gap-3"><input aria-label="Search university" className="flex-1 min-w-40 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-2 bg-white dark:bg-slate-900" placeholder="Search university, acronym or location" value={q} onChange={e=>{setQ(e.target.value);setPage(1)}}/><select aria-label="Institution type" className="rounded-lg border border-slate-200 dark:border-slate-800 px-4 py-2 bg-white dark:bg-slate-900" value={kind} onChange={e=>{setKind(e.target.value);setPage(1)}}><option value="all">All types</option>{["Public","Private","International","Affiliate","Proposed"].map(k=><option key={k}>{k}</option>)}</select><select aria-label="Division" className="rounded-lg border border-slate-200 dark:border-slate-800 px-4 py-2 bg-white dark:bg-slate-900" value={division} onChange={e=>{setDivision(e.target.value);setPage(1)}}><option value="all">All divisions</option>{divisions.map(d=><option key={d}>{d}</option>)}</select></div>
+    <p className="text-sm text-slate-500" aria-live="polite">{rows.length} listed institutions · Page {current} of {pages}</p>
+    <div className="grid sm:grid-cols-2 gap-3">{rows.slice((current-1)*pageSize,current*pageSize).map(c=><article key={c.name} className="rounded-lg border border-slate-200 dark:border-slate-800 p-4 bg-white dark:bg-slate-900 hover:border-indigo-400"><h3 className="text-sm font-semibold">{c.name}</h3><p className="mt-1 text-xs text-slate-500">{[c.shortName,c.kind,c.location,c.year].filter(Boolean).join(" · ")}</p><p className="text-xs mt-1 text-slate-500">{c.category}{c.kind==="Proposed"?" · Proposal, not an operating institution":""}</p><div className="mt-3 flex flex-wrap items-center gap-3 text-xs font-medium">{c.name==="University of Asia Pacific"&&<Link href="/campuses/uap" className="text-indigo-700 dark:text-indigo-300 underline">UAP hub</Link>}{c.url&&<a href={c.url} target="_blank" rel="noreferrer" className="inline-flex gap-1 items-center text-indigo-700 dark:text-indigo-300 hover:underline">Listed website <ExternalLink className="w-3 h-3"/></a>}<a href={c.wikiUrl} target="_blank" rel="noreferrer" className="text-slate-600 dark:text-slate-300 hover:underline">Reference</a></div></article>)}</div>
+    {!rows.length&&<p className="text-sm text-slate-500">No matching institutions.</p>}
+    <div className="flex items-center justify-between"><button disabled={current===1} onClick={()=>setPage(current-1)} className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50">Previous</button><span className="text-sm">{current} / {pages}</span><button disabled={current===pages} onClick={()=>setPage(current+1)} className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50">Next</button></div>
+    <p className="text-sm text-slate-500">Source: <a className="underline" href={universityListSource} target="_blank" rel="noreferrer">Wikipedia list (30 Dec 2026)</a> · <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> · <a className="underline" href={sources.universities} target="_blank" rel="noreferrer">UGC directory</a>. Website links are as listed, not individually certified.</p>
     <div className="grid sm:grid-cols-2 gap-4">{campusPhotos.map(photo=><CampusPhoto key={photo.path} photo={photo}/>)}</div>
-    <div className="flex flex-wrap gap-3"><input className="flex-1 min-w-40 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-2 bg-white dark:bg-slate-900" placeholder="Search university or acronym" value={q} onChange={e=>setQ(e.target.value)}/><select className="rounded-lg border border-slate-200 dark:border-slate-800 px-4 bg-white dark:bg-slate-900" value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All types</option><option value="Public">Public</option><option value="Private">Private</option></select></div>
-    <p className="text-sm text-slate-500">{rows.length} listed institutions</p>
-    <div className="grid sm:grid-cols-2 gap-3">{rows.map(c=><a key={c.name} href={c.url} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-200 dark:border-slate-800 p-4 bg-white dark:bg-slate-900 flex justify-between items-center gap-3"><span><strong className="block text-sm">{c.name}</strong><span className="text-xs text-slate-500">{c.shortName} · {c.kind}</span></span><ExternalLink className="w-4 h-4 text-indigo-600 shrink-0"/></a>)}</div>
-    {!rows.length && <p className="text-sm text-slate-500">No matches in the selected directory.</p>}
-    <p className="text-sm text-slate-500">Complete official lists: <a className="underline" href={sources.publicUniversities} target="_blank" rel="noreferrer">public universities</a> · <a className="underline" href={sources.privateUniversities} target="_blank" rel="noreferrer">private universities</a> · <a className="underline" href={sources.universities} target="_blank" rel="noreferrer">UGC directory</a></p>
   </div>;
 }

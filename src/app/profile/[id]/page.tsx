@@ -1,6 +1,7 @@
 "use client";
 
 import { DistrictSelect } from "@/components/BangladeshDirectory";
+import { AvatarUpload } from "@/components/AvatarUpload";
 import { Avatar } from "@/components/Avatar";
 
 import React, { useState, useEffect } from "react";
@@ -34,7 +35,7 @@ import {
 export default function UserProfilePage() {
   const params = useParams();
   const targetId = params?.id as string;
-  const { user: currentUser, refreshUser } = useAuth();
+  const { user: currentUser, refreshUser, loading: authLoading } = useAuth();
 
   const [profileData, setProfileData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -120,7 +121,10 @@ export default function UserProfilePage() {
     }
   };
 
-  if (loading) {
+  if (!targetId && !authLoading && !currentUser) {
+    return <DashboardLayout><p className="p-6 rounded-xl border border-slate-200 dark:border-slate-800">Please <a href="/login" className="text-indigo-700 dark:text-indigo-300 underline">sign in</a> to manage your profile.</p></DashboardLayout>;
+  }
+  if (loading || authLoading) {
     return (
       <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
         <div className="py-20 text-center text-xs text-slate-400">Loading professional profile...</div>
@@ -176,7 +180,7 @@ export default function UserProfilePage() {
           <div className="p-6 relative pt-0">
             <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 -mt-14 sm:-mt-16 mb-4">
               <div className="flex items-end gap-4">
-                <Avatar src={p.avatarUrl} name={p.fullName} className="w-24 sm:w-28 h-24 sm:h-28 rounded-xl object-cover border-4 border-white dark:border-slate-900 bg-white" />
+                <div className="shrink-0"><Avatar src={p.avatarUrl} name={p.fullName} className="w-24 sm:w-28 h-24 sm:h-28 rounded-xl object-cover border-4 border-white dark:border-slate-900 bg-white" />{isOwner&&<AvatarUpload onSaved={async url=>{setProfileData((old:any)=>({...old,profile:{...old.profile,avatarUrl:url}}));await refreshUser();}}/>}</div>
                 <div className="pb-1">
                   <div className="flex items-center gap-2">
                     <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white">
@@ -242,17 +246,17 @@ export default function UserProfilePage() {
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 mt-3 text-xs">
               <div className="flex items-center gap-3">
                 {p.githubUrl && (
-                  <a href={p.githubUrl} target="_blank" rel="noreferrer" className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 flex items-center gap-1">
+                  <a href={p.githubUrl} target="_blank" rel="noreferrer" className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 flex items-center gap-1">
                     <Code className="w-4 h-4" /> GitHub
                   </a>
                 )}
                 {p.linkedinUrl && (
-                  <a href={p.linkedinUrl} target="_blank" rel="noreferrer" className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 flex items-center gap-1">
+                  <a href={p.linkedinUrl} target="_blank" rel="noreferrer" className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 flex items-center gap-1">
                     <Share2 className="w-4 h-4" /> LinkedIn
                   </a>
                 )}
                 {p.portfolioUrl && (
-                  <a href={p.portfolioUrl} target="_blank" rel="noreferrer" className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 flex items-center gap-1">
+                  <a href={p.portfolioUrl} target="_blank" rel="noreferrer" className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 flex items-center gap-1">
                     <Globe className="w-4 h-4" /> Portfolio
                   </a>
                 )}
@@ -398,7 +402,7 @@ export default function UserProfilePage() {
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}
-                  className="px-4 py-1 rounded-lg text-slate-500 hover:bg-slate-100"
+                  className="px-4 py-1 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
                   Cancel
                 </button>

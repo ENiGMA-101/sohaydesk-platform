@@ -205,7 +205,7 @@ export default function TeamDetailPage() {
                   <div>
                     <Link
                       href={`/profile/${m.userId}`}
-                      className="font-semibold text-slate-900 dark:text-white hover:text-indigo-600 transition"
+                      className="font-semibold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-300 transition"
                     >
                       {m.fullName}
                     </Link>
@@ -218,7 +218,7 @@ export default function TeamDetailPage() {
 
                 <Link
                   href={`/profile/${m.userId}`}
-                  className="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs hover:bg-slate-50 transition"
+                  className="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition"
                 >
                   Inspect CV
                 </Link>
@@ -312,7 +312,7 @@ export default function TeamDetailPage() {
                   <button
                     type="button"
                     onClick={() => setIsInviteOpen(false)}
-                    className="px-3 py-1 rounded-lg text-slate-500 hover:bg-slate-100"
+                    className="px-3 py-1 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     Cancel
                   </button>

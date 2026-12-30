@@ -5,15 +5,15 @@ A campus and community collaboration platform for Bangladesh, built with Next.js
 ## What changed
 
 - Bangladesh district selection covers 8 divisions and 64 districts.
-- A searchable **selected** directory of 25 UGC-listed universities links to campus websites and the complete official university directories.
+- A searchable directory includes all 190 institution rows in the supplied Wikipedia snapshot, with proposed and affiliated institutions labelled separately and UGC references.
 - Five dated public university announcements link to their organizers, rather than inventing attendance, capacity, registrations, or partnerships.
 - Muktopaath and the National Skills Portal link directly to their providers.
-- Four real campus photographs are included with CC BY-SA 4.0 credits.
+- Five real campus photographs are included with CC BY-SA 4.0 credits.
 - No demo accounts, automatic login, fabricated community activity, demo seed events, partners, certificates, or ranking data are created. Member-submitted information is not independently verified by default.
 - Matching now uses explainable keyword relevance (Bangla/English), literal CV skill mentions, and skill overlap; it does not generate invented AI confidence or competency scores.
 - Authentication, approval checks, application/CV privacy and configuration have been tightened. Credentials cannot be self-issued.
 
-See [DATA-SOURCES.md](DATA-SOURCES.md) for citations, limitations, and a reference update workflow. The Unslop UI refresh and the original app architecture are preserved.
+See [UAP-DEPLOYMENT.md](UAP-DEPLOYMENT.md) for the new University of Asia Pacific hub, Supabase avatar configuration, cron and moderation. See [DATA-SOURCES.md](DATA-SOURCES.md) for citations, limitations, and a reference update workflow. The Unslop UI refresh and the original app architecture are preserved.
 
 ## Local setup
 
@@ -65,8 +65,8 @@ The readiness endpoint also checks the expected database tables/columns. The fir
 
 - Implement email confirmation, password reset, rate limiting, session revocation and verified student/organization review.
 - Introduce a documented moderator evidence workflow for external events, partner claims, task rewards and independently issued credentials.
-- Schedule public-source review and refresh. No official data-fetching API integration is claimed.
-- Add object storage with file validation, retention rules, CV consent/revocation testing, backups and monitoring.
+- Configure the optional event sync providers and regularly review imported listings.
+- Configure validated avatar object storage; extend consent/revocation, retention rules, CV handling, backups and monitoring.
 - Add integration tests against a dedicated PostgreSQL server and a staging deployment before production. No financial transaction or real payment processing is claimed.
 - Replace in-memory matching searches with indexes/vector search only when scale and validation justify it.
 
