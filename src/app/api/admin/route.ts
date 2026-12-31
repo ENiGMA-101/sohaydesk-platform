@@ -129,14 +129,9 @@ export async function POST(req: Request) {
       });
     }
 
-    // 2. Student Verification
+    // Identity approval must go through the private card review workflow.
     if (action === "verify_student") {
-      await db
-        .update(users)
-        .set({ isStudentVerified: verifyStudent ?? true })
-        .where(eq(users.id, targetStudentId));
-
-      return NextResponse.json({ success: true, message: "Student verification status updated." });
+      return NextResponse.json({error:"Use Access management to review university identity cards."},{status:400});
     }
 
     return NextResponse.json({ error: "Invalid admin action" }, { status: 400 });

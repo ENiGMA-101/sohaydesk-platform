@@ -1,3 +1,4 @@
+import type { AccessRole } from "@/lib/roles";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { db, ensureDatabase } from "@/db";
@@ -18,7 +19,7 @@ export interface SessionUser {
   id: string;
   email: string;
   fullName: string;
-  role: "general_user" | "university_student" | "professional" | "admin";
+  role: AccessRole;
   university?: string | null;
   department?: string | null;
   rank: string;

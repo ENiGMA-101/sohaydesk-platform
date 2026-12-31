@@ -1,5 +1,6 @@
 "use client";
 
+import { roleLabel, communityRoles } from "@/lib/roles";
 import { Avatar } from "@/components/Avatar";
 
 import React, { useState, useEffect } from "react";
@@ -24,9 +25,12 @@ import {
 
 export default function PeoplePage() {
   const [search,setSearch]=useState("");
+  const [roleFilter,setRoleFilter]=useState("all");
+  useEffect(()=>{const role=new URLSearchParams(window.location.search).get("role");if(role)setRoleFilter(role);},[]);
   const [appliedSearch,setAppliedSearch]=useState("");
   const query=new URLSearchParams();
   if (appliedSearch) query.set("q",appliedSearch);
+  if(roleFilter!=="all")query.set("role",roleFilter);
   const [selectedUni,setSelectedUni]=useState("all");
   const [selectedAvailability,setSelectedAvailability]=useState("all");
   if(selectedUni!=="all")query.set("university",selectedUni);
@@ -50,6 +54,7 @@ export default function PeoplePage() {
             </p>
           </div>
 
+          <div className="flex flex-wrap items-center gap-2"><label htmlFor="role-filter" className="text-xs font-semibold">Community role</label><select id="role-filter" value={roleFilter} onChange={e=>setRoleFilter(e.target.value)} className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"><option value="all">All members</option>{communityRoles.map(r=><option key={r} value={r}>{roleLabel(r)}</option>)}</select></div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />

@@ -46,6 +46,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     refreshUser();
+    const onFocus=()=>{void refreshUser();};
+    window.addEventListener("focus",onFocus);
+    const timer=window.setInterval(onFocus,60_000);
+    return ()=>{window.removeEventListener("focus",onFocus);window.clearInterval(timer);};
   }, []);
 
   const logout = async () => {

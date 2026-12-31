@@ -251,10 +251,13 @@ npm run admin:promote -- your-registered-email@example.com --confirm
 
 Do not publish administrator credentials or assign the role to an untrusted account.
 
+**Role and identity verification:** configure a separate server-only `IDENTITY_ENCRYPTION_KEY` (generate with `openssl rand -hex 32`) and run `npm run db:prepare`. Members apply for a verified community role after signing in. Authorized reviewers approve identity cards; admins/super moderators appoint eligible staff manually. See [Access, identity verification and staff appointments](ACCESS-AND-VERIFICATION.md) for the full setup, permission matrix, privacy/retention and test commands.
+
 ### 5. Enable the optional features
 
 | Environment variable | Purpose |
 | --- | --- |
+| `IDENTITY_ENCRYPTION_KEY` | Private identity proof encryption (64 hex chars; server-only) |
 | `SUPABASE_URL` | Supabase project API URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only Storage upload credential |
 | `SUPABASE_AVATAR_BUCKET` | Dedicated public profile picture bucket; defaults to `avatars` |

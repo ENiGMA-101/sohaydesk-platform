@@ -8,7 +8,10 @@ async function main() {
     await ensureDatabase(true);
     const {ensureExternalEventCache}=await import("../lib/external-events");
     await ensureExternalEventCache();
-    console.log("Database schema ready. No community records inserted or modified.");
+    const {ensureAccessSchema,expireProofs}=await import("../lib/access-db");
+    await ensureAccessSchema();
+    await expireProofs();
+    console.log("Database schema ready. Existing community records preserved; expired identity proofs removed.");
   } catch (error) {
     const code = classifyDatabaseIssue(error);
     console.error(code ? issueMessages[code] : "Database preparation failed. Review the server configuration and permissions.");

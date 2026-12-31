@@ -11,7 +11,8 @@ import {
   certificates,
   posts,
 } from "@/db/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { ensureAccessSchema, accessFailure, AccessError } from "@/lib/access-db";
+import { eq, desc, and, sql } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { isBangladeshDistrict } from "@/data/bangladesh";
 
@@ -128,6 +129,7 @@ export async function GET(
       isOwnProfile: currentUser ? currentUser.id === id : false,
     });
   } catch (error) {
+    if(error instanceof AccessError)return accessFailure(error);
     if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
     return serviceErrorResponse(error);
   }
@@ -170,12 +172,20 @@ export async function PATCH(
     if (location !== undefined && !isBangladeshDistrict(location)) {
       return NextResponse.json({error:"Select a Bangladesh district."},{status:400});
     }
-    const previous = await db.select({university:users.university, department:users.department,batch:users.batch}).from(users).where(eq(users.id,id)).limit(1);
-    if (!previous[0]) return NextResponse.json({error:"User not found"},{status:404});
+    await ensureAccessSchema();
+    await db.transaction(async tx => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(208602619,902623)`);
+    const previous = await tx.select({fullName:users.fullName, university:users.university, department:users.department,batch:users.batch}).from(users).where(eq(users.id,id)).limit(1);
+    if (!previous[0]) throw new AccessError("User not found",404);
     const changedAffiliation = (university !== undefined && university !== previous[0].university) ||
       (department !== undefined && department !== previous[0].department) ||
       (batch !== undefined && batch !== previous[0].batch);
-    await db
+    const nameChanged = fullName!==undefined && fullName!==previous[0].fullName;
+    if(nameChanged||changedAffiliation){
+      const lock=await tx.execute(sql`SELECT 1 FROM account_access WHERE user_id=${id} AND verified_at IS NOT NULL UNION ALL SELECT 1 FROM role_requests WHERE user_id=${id} AND status='pending' AND expires_at>now() LIMIT 1`);
+      if(lock.rows.length)throw new AccessError("Identity-linked name and affiliation cannot be edited while verified or under review. Submit a new role application to update the institution; contact the administrator for legal name corrections.",409);
+    }
+    await tx
       .update(users)
       .set({
         fullName: fullName || undefined,
@@ -198,10 +208,10 @@ export async function PATCH(
 
     // Update skills if provided
     if (Array.isArray(skillsList)) {
-      await db.delete(userSkills).where(eq(userSkills.userId, id));
+      await tx.delete(userSkills).where(eq(userSkills.userId, id));
       for (const sk of skillsList) {
         if (sk && sk.trim()) {
-          await db.insert(userSkills).values({
+          await tx.insert(userSkills).values({
             userId: id,
             skillName: sk.trim(),
             proficiencyLevel: "self_reported",
@@ -210,8 +220,10 @@ export async function PATCH(
       }
     }
 
+    });
     return NextResponse.json({ success: true, message: "Profile updated successfully!" });
   } catch (error) {
+    if(error instanceof AccessError)return accessFailure(error);
     if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
     return serviceErrorResponse(error);
   }

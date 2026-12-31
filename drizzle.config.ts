@@ -8,5 +8,7 @@ export default defineConfig({
   dialect: "postgresql",
   schema: "./src/db/schema.ts",
   out: "./drizzle",
+  // Access tables are managed by db:prepare, not drizzle-kit push.
+  tablesFilter: ["*", "!account_access", "!role_requests"],
   dbCredentials: { url },
 });

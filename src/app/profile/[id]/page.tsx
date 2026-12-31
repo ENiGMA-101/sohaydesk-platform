@@ -2,6 +2,7 @@
 
 import { DistrictSelect } from "@/components/BangladeshDirectory";
 import { AvatarUpload } from "@/components/AvatarUpload";
+import { roleLabel } from "@/lib/roles";
 import { Avatar } from "@/components/Avatar";
 
 import React, { useState, useEffect } from "react";
@@ -201,7 +202,7 @@ export default function UserProfilePage() {
               {/* Stats badges */}
               <div className="flex items-center gap-2 text-xs">
                 <div className="p-2 px-3 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="text-xs text-slate-400 block">Rank</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block">Merit level</span>
                   <strong className="font-semibold text-slate-900 dark:text-white">{p.rank}</strong>
                 </div>
                 <div className="p-2 px-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-center">
@@ -238,7 +239,7 @@ export default function UserProfilePage() {
                 </span>
               )}
               <span className="capitalize text-slate-400">
-                Role: {p.role.replace("_", " ")}
+                Access rank: {roleLabel(p.role)} {isOwner&&<a href="/account/role" className="ml-2 text-indigo-700 dark:text-indigo-300 underline">Verify / change role</a>}
               </span>
             </div>
 

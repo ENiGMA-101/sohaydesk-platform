@@ -110,6 +110,9 @@ export default function TaskDetailPage() {
   const contributions = taskData.contributions || [];
   const isOwner = user && user.id === task.postAuthorId;
   const isCompleted = task.status === "completed";
+  const canWork = Boolean(taskData.canWork);
+  const isAdmin = user?.role === "admin";
+  const canReview = Boolean(isOwner || isAdmin);
 
   return (
     <DashboardLayout rightSidebar={<RightSidebarWidgets />}>
@@ -209,7 +212,7 @@ export default function TaskDetailPage() {
 
             <div className="flex items-center gap-2">
               {/* Assignee Actions */}
-              {task.status === "assigned" && (
+              {canWork && task.status === "assigned" && (
                 <button
                   onClick={() => handleTaskAction("start")}
                   disabled={actionLoading}
@@ -220,7 +223,7 @@ export default function TaskDetailPage() {
                 </button>
               )}
 
-              {(task.status === "in_progress" || task.status === "assigned") && (
+              {canWork && (task.status === "in_progress" || task.status === "assigned") && (
                 <button
                   onClick={() => setActiveActionModal("submit")}
                   disabled={actionLoading}
@@ -232,7 +235,7 @@ export default function TaskDetailPage() {
               )}
 
               {/* Post Owner Verification Actions */}
-              {(isOwner || user?.role === "admin") && !isCompleted && (
+              {canReview && (task.status === "submitted" || task.status === "disputed") && (
                 <>
                   <button
                     onClick={() => setActiveActionModal("revision")}
@@ -241,18 +244,18 @@ export default function TaskDetailPage() {
                     Request Revision
                   </button>
 
-                  <button
+                  {(task.status === "submitted" || isAdmin) && <button
                     onClick={() => handleTaskAction("verify_complete")}
                     disabled={actionLoading}
                     className="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-2 transition"
                   >
                     <CheckCircle className="w-4 h-4" />
                     Verify & Award Merit Rewards
-                  </button>
+                  </button>}
                 </>
               )}
 
-              {!isCompleted && task.status !== "disputed" && (
+              {(canWork || canReview) && ["assigned", "in_progress", "submitted"].includes(task.status) && (
                 <button
                   onClick={() => setActiveActionModal("dispute")}
                   className="px-3 py-2 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition text-xs"

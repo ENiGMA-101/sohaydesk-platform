@@ -1,5 +1,6 @@
 "use client";
 
+import { roleLabel, canReviewRoles, canModeratePosts, canReviewEvents } from "@/lib/roles";
 import { Avatar } from "@/components/Avatar";
 
 import React, { useState } from "react";
@@ -80,6 +81,10 @@ export function DashboardLayout({ children, rightSidebar }: DashboardLayoutProps
     { href: "/ai-match", label: language === "bn" ? "এআই সহায়ক ও ম্যাচিং" : "AI Assistant & Match", icon: SearchCheck, highlight: true },
     { href: "/notifications", label: language === "bn" ? "নোটিফিকেশন" : "Notifications", icon: Bell, badge: unreadCount },
     { href: "/profile", label: language === "bn" ? "আমার প্রোফাইল" : "My Profile", icon: User },
+    ...(user ? [{ href: "/account/role", label: language === "bn" ? "ভূমিকা ও পরিচয় যাচাই" : "Role & verification", icon: ShieldCheck }] : []),
+    ...(canReviewRoles(user?.role) ? [{ href: "/access-management", label: "Access management", icon: ShieldCheck, admin: true }] : []),
+    ...(canModeratePosts(user?.role) ? [{ href: "/moderation", label: "Post moderation", icon: CheckSquare, admin: true }] : []),
+    ...(canReviewEvents(user?.role) ? [{ href: "/admin/event-sync", label: "Event review", icon: Calendar, admin: true }] : []),
     ...(user?.role === "admin"
       ? [{ href: "/admin", label: language === "bn" ? "এডমিন ড্যাশবোর্ড" : "Admin Dashboard", icon: ShieldCheck, admin: true }]
       : []),
@@ -171,7 +176,7 @@ export function DashboardLayout({ children, rightSidebar }: DashboardLayoutProps
                     {user.fullName}
                   </span>
                   <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                    {user.rank}
+                    {roleLabel(user.role)}
                   </span>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
@@ -221,6 +226,7 @@ export function DashboardLayout({ children, rightSidebar }: DashboardLayoutProps
                     My Tasks
                   </Link>
 
+                  <Link href="/account/role" onClick={()=>setIsProfileDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"><ShieldCheck className="w-4 h-4"/>Role & verification</Link>
                   {user.role === "admin" && (
                     <Link
                       href="/admin"

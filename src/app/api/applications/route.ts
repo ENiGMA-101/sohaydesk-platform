@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
 import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
-import { applications, posts, users, teams, teamMembers, notifications } from "@/db/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { applications, posts, users, teams, teamMembers, notifications, tasks } from "@/db/schema";
+import { eq, desc, and, ne } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET(req: Request) {
@@ -134,6 +134,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Help post not found" }, { status: 404 });
     }
 
+    if (post.category !== "help" || post.status !== "approved") {
+      return NextResponse.json({ error: "This request is not open for applications" }, { status: 409 });
+    }
+    if (applicantType !== "individual" && applicantType !== "team") {
+      return NextResponse.json({ error: "Invalid applicant type" }, { status: 400 });
+    }
+    const [assigned] = await db.select({ id: tasks.id }).from(tasks).where(and(eq(tasks.postId, postId), ne(tasks.status, "cancelled"))).limit(1);
+    if (assigned) {
+      return NextResponse.json({ error: "A contributor has already been selected" }, { status: 409 });
+    }
+
     if (post.authorId === currentUser.id) {
       return NextResponse.json({ error: "You cannot apply to your own help request" }, { status: 400 });
     }
@@ -179,6 +190,9 @@ export async function POST(req: Request) {
           ? selectedMemberIds.includes(m.userId)
           : true
       );
+      if (members.some((m) => m.userId === post.authorId)) {
+        return NextResponse.json({ error: "A team that includes the post owner cannot apply" }, { status: 400 });
+      }
     } else {
       // Individual snapshot
       participantsSnapshot = [
@@ -191,6 +205,12 @@ export async function POST(req: Request) {
           roleTitle: "Individual Contributor",
         },
       ];
+    }
+
+    const [duplicate] = await db.select({ id: applications.id }).from(applications)
+      .where(and(eq(applications.postId, postId), eq(applications.applicantId, applicantId), eq(applications.status, "pending"))).limit(1);
+    if (duplicate) {
+      return NextResponse.json({ error: "You already have a pending application for this request" }, { status: 409 });
     }
 
     const inserted = await db

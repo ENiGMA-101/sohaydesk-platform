@@ -107,7 +107,7 @@ export async function PATCH(
     const foundInvite = await db
       .select()
       .from(teamInvitations)
-      .where(and(eq(teamInvitations.id, invitationId), eq(teamInvitations.inviteeId, currentUser.id)))
+      .where(and(eq(teamInvitations.id, invitationId), eq(teamInvitations.inviteeId, currentUser.id), eq(teamInvitations.teamId, teamId)))
       .limit(1);
 
     const invite = foundInvite[0];

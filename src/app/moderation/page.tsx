@@ -1,0 +1,13 @@
+"use client";
+import {useEffect,useState} from "react";
+import {useAuth} from "@/context/AuthContext";
+import {AccessShell,AccessMessage,accessFetch,panel,input,primary,secondary} from "@/components/AccessUI";
+import {canModeratePosts} from "@/lib/roles";
+type Post={id:string;title:string;description:string;category:string;full_name:string;created_at:string};
+export default function ModerationPage(){
+ const {user}=useAuth();const [posts,setPosts]=useState<Post[]>([]),[notes,setNotes]=useState<Record<string,string>>({}),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[loaded,setLoaded]=useState(false);
+ async function load(){try{const d=await accessFetch("/api/moderation/posts");setPosts(d.posts);setLoaded(true);}catch(e){setMessage((e as Error).message);}}
+ useEffect(()=>{if(canModeratePosts(user?.role))void load();else setPosts([]);},[user?.role,user?.id]);
+ async function decide(id:string,status:string){if(!window.confirm("Set post status to "+status.replaceAll("_"," ")+"?"))return;setBusy(true);try{await accessFetch("/api/moderation/posts",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status,note:notes[id]??""})});setMessage("Post decision saved.");await load();}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}
+ return <AccessShell title="Post moderation" allowed={canModeratePosts(user?.role)}><AccessMessage message={message}/><section className={panel}><div className="flex justify-between gap-2"><h2 className="font-semibold">Pending posts</h2><button className={secondary} onClick={load}>Refresh</button></div><p className="text-sm">Review community content. This queue does not provide access to private CVs, task submissions or applicant records.</p>{!loaded?<p>Loading…</p>:!posts.length?<p>No pending posts to review.</p>:posts.map(p=><article key={p.id} className="border-t border-slate-200 dark:border-slate-700 space-y-3 pt-4"><p className="text-xs">{p.category} · {p.full_name}</p><h3 className="font-semibold">{p.title}</h3><p className="text-sm whitespace-pre-wrap break-words">{p.description}</p><label className="block text-sm">Review note<textarea className={input+" mt-1"} maxLength={500} value={notes[p.id]??""} onChange={e=>setNotes(n=>({...n,[p.id]:e.target.value}))}/></label><div className="flex flex-wrap gap-2"><button className={primary} disabled={busy} onClick={()=>decide(p.id,"approved")}>Approve</button><button className={secondary} disabled={busy} onClick={()=>decide(p.id,"changes_requested")}>Request changes</button><button className={secondary} disabled={busy} onClick={()=>decide(p.id,"rejected")}>Reject</button></div></article>)}</section></AccessShell>;
+}

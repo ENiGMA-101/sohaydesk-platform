@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { roleLabel,canReviewRoles,canModeratePosts,canReviewEvents } from "@/lib/roles";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { RightSidebarWidgets } from "@/components/RightSidebarWidgets";
 import { PostCard } from "@/components/PostCard";
@@ -47,7 +48,7 @@ export default function DashboardPage() {
           </div>
           <div className="flex items-center gap-4 border-l border-slate-200 dark:border-slate-800 pl-4">
             <div>
-              <p className="text-xs text-slate-500">{language === "bn" ? "র‍্যাঙ্ক" : "Your rank"}</p>
+              <p className="text-xs text-slate-500">{language === "bn" ? "র‍্যাঙ্ক" : "Merit level"}</p>
               <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{user?.rank || "Sign in to view"}</p>
             </div>
             <div>
@@ -57,6 +58,7 @@ export default function DashboardPage() {
           </div>
         </header>
 
+        {user&&<section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs text-slate-500 dark:text-slate-400">Active access</p><strong>{roleLabel(user.role)}</strong></div><div className="flex flex-wrap gap-3 text-sm font-medium"><a href="/account/role" className="text-indigo-700 dark:text-indigo-300 hover:underline">Role & verification</a>{canReviewRoles(user.role)&&<a href="/access-management" className="text-indigo-700 dark:text-indigo-300 hover:underline">Review applications</a>}{canModeratePosts(user.role)&&<a href="/moderation" className="text-indigo-700 dark:text-indigo-300 hover:underline">Post moderation</a>}{canReviewEvents(user.role)&&<a href="/admin/event-sync" className="text-indigo-700 dark:text-indigo-300 hover:underline">Event review</a>}{user.role==="admin"&&<a href="/admin" className="text-indigo-700 dark:text-indigo-300 hover:underline">Admin dashboard</a>}</div></section>}
         {/* Tab Controls & Search */}
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
           {/* Categories Tab Pill */}

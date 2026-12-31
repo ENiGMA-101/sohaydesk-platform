@@ -28,7 +28,6 @@ export async function GET(
         leaderId: teams.leaderId,
         leaderName: users.fullName,
         leaderAvatar: users.avatarUrl,
-        leaderEmail: users.email,
         leaderUniversity: users.university,
       })
       .from(teams)

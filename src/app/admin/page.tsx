@@ -133,6 +133,7 @@ export default function AdminDashboardPage() {
           </span>
         </div>
 
+        <Link href="/access-management" className="inline-block px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold">Manage roles & identity</Link>
         <Link href="/admin/event-sync" className="inline-block px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold">Review and sync external events</Link>
         {/* Overview Metric Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
