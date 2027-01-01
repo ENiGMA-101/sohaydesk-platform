@@ -46,10 +46,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     refreshUser();
-    const onFocus=()=>{void refreshUser();};
-    window.addEventListener("focus",onFocus);
-    const timer=window.setInterval(onFocus,60_000);
-    return ()=>{window.removeEventListener("focus",onFocus);window.clearInterval(timer);};
+    const onFocus = () => { void refreshUser(); };
+    window.addEventListener("focus", onFocus);
+    // Removed the 60-second setInterval that caused periodic re-renders.
+    return () => {
+      window.removeEventListener("focus", onFocus);
+    };
   }, []);
 
   const logout = async () => {
