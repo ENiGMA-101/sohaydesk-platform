@@ -1,8 +1,11 @@
+// src/app/api/users/route.ts
 import { NextResponse } from "next/server";
 import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
 import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
 import { users, userSkills } from "@/db/schema";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, notInArray } from "drizzle-orm";
+
+const STAFF_ROLES = ["admin", "super_moderator", "moderator", "staff_associate"];
 
 export async function GET(req: Request) {
   try {
@@ -35,6 +38,7 @@ export async function GET(req: Request) {
         cvVisibility: users.cvVisibility,
       })
       .from(users)
+      .where(notInArray(users.role, STAFF_ROLES)) // Exclude staff globally from public lists
       .orderBy(desc(users.xp));
 
     if (search && search.trim()) {
@@ -65,25 +69,18 @@ export async function GET(req: Request) {
       allUsers = allUsers.filter((u) => u.role === role);
     }
 
-    // Attach skills to each user
     const usersWithSkills = await Promise.all(
       allUsers.map(async (u) => {
         const skills = await db
-          .select({
-            skillName: userSkills.skillName,
-            proficiencyLevel: userSkills.proficiencyLevel,
-          })
+          .select({ skillName: userSkills.skillName, proficiencyLevel: userSkills.proficiencyLevel })
           .from(userSkills)
-          .where(eq(userSkills.userId, u.id)).orderBy(desc(userSkills.createdAt));
-
-        return {
-          ...u,
-          skills: skills.slice(0, 5),
-        };
+          .where(eq(userSkills.userId, u.id))
+          .orderBy(desc(userSkills.createdAt));
+        return { ...u, skills: skills.slice(0, 5) };
       })
     );
 
-    return NextResponse.json({ users: usersWithSkills }, {headers:{"Cache-Control":"no-store"}});
+    return NextResponse.json({ users: usersWithSkills }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (classifyDatabaseIssue(error)) resetDatabaseReadiness();
     return serviceErrorResponse(error);

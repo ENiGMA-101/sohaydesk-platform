@@ -1,8 +1,11 @@
+// src/app/api/leaderboard/route.ts
 import { NextResponse } from "next/server";
 import { db, ensureDatabase, resetDatabaseReadiness } from "@/db";
 import { classifyDatabaseIssue, serviceErrorResponse } from "@/db/errors";
-import { users, taskContributions } from "@/db/schema";
-import { desc } from "drizzle-orm";
+import { users } from "@/db/schema";
+import { desc, notInArray } from "drizzle-orm";
+
+const STAFF_ROLES = ["admin", "super_moderator", "moderator", "staff_associate"];
 
 export async function GET() {
   try {
@@ -22,6 +25,7 @@ export async function GET() {
         rank: users.rank,
       })
       .from(users)
+      .where(notInArray(users.role, STAFF_ROLES))
       .orderBy(desc(users.xp), desc(users.meritCoins));
 
     return NextResponse.json({
