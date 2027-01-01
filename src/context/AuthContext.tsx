@@ -1,3 +1,4 @@
+// src/context/AuthContext.tsx
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
@@ -30,8 +31,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = await res.json();
       setUser(data.user || null);
       if (!data.user) setUnreadCount(0);
-
-      // Fetch unread notifications count if user logged in
       if (data.user) {
         const notifRes = await fetch("/api/notifications");
         const notifData = await notifRes.json();
@@ -46,9 +45,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     refreshUser();
-    const onFocus = () => { void refreshUser(); };
+    const onFocus = () => {
+      void refreshUser();
+    };
     window.addEventListener("focus", onFocus);
-    // Removed the 60-second setInterval that caused periodic re-renders.
+    // ✅ FIXED: Removed the 60-second setInterval that caused periodic re-renders.
     return () => {
       window.removeEventListener("focus", onFocus);
     };
